@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Live demo: AI WhatsApp receptionist for clinics | Povarta</title>
+<meta name="description" content="Try it like a patient: a 24×7 AI WhatsApp receptionist that replies in Hindi, English and Hinglish, books appointments and alerts the doctor.">
+<meta name="theme-color" content="#120E2E">
+<meta property="og:title" content="Live demo: your clinic's WhatsApp, answered in seconds">
+<meta property="og:description" content="Message it like a patient. It understands Hindi, English and Hinglish, books the appointment and alerts the doctor, even at midnight.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://povarta.com/demo">
+<meta property="og:image" content="https://povarta.com/og-demo.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://povarta.com/demo">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237C5CFF'/%3E%3Cstop offset='1' stop-color='%2322D3A6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='46' font-family='Arial' font-weight='700' font-size='38' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#120E2E; --ink2:#1C1645; --violet:#6D4AFF; --teal:#22C79A; --mint:#35E0B4;
+  --paper:#F6F5FC; --line:#E4E1F3; --muted:#6B6890; --text:#1A1733;
+  --wa-head:#075E54; --wa-bg:#EFEAE2; --wa-out:#D9FDD3; --wa-tick:#53BDEB;
+  --red:#E5484D; --amber:#F5A524;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Hind",system-ui,sans-serif;background:var(--ink);color:var(--text);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+
+/* ---------- Page shell ---------- */
+.shell{min-height:100dvh;display:flex;flex-direction:column;
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(109,74,255,.35),transparent 60%),
+             radial-gradient(900px 500px at -10% 110%,rgba(34,199,154,.22),transparent 60%),var(--ink)}
+.brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;color:#fff}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#7C5CFF,#22D3A6);display:grid;place-items:center;font:800 18px "Bricolage Grotesque",sans-serif;color:#fff}
+.brand b{font:700 1.02rem "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.brand span{display:block;font-size:.74rem;color:#B9B3E6;line-height:1}
+.pill{font-size:.8rem;color:#CFCAF5;border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;white-space:nowrap}
+.pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mint);margin-right:7px;box-shadow:0 0 0 4px rgba(53,224,180,.18);animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(53,224,180,0)}}
+
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 400px minmax(0,1.1fr);gap:36px;align-items:center;max-width:1280px;width:100%;margin:0 auto;padding:8px 28px 28px}
+.intro{color:#fff}
+.intro h1{font:800 clamp(1.9rem,3.2vw,2.8rem)/1.05 "Bricolage Grotesque",sans-serif;letter-spacing:-.025em}
+.intro h1 em{font-style:normal;color:var(--mint)}
+.intro p{color:#C9C4EE;margin-top:14px;font-size:1.04rem;line-height:1.55;max-width:34ch}
+.try{margin-top:22px;display:grid;gap:9px;max-width:330px}
+.try div{display:flex;gap:10px;align-items:flex-start;color:#E4E0FF;font-size:.95rem;line-height:1.4}
+.try div::before{content:"";flex:none;width:18px;height:18px;margin-top:2px;border-radius:6px;background:rgba(53,224,180,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2335E0B4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") center/12px no-repeat}
+.play{margin-top:26px;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:13px 20px 12px;background:#fff;color:var(--ink);font-weight:600;font-size:1rem;box-shadow:0 10px 30px -10px rgba(0,0,0,.5)}
+.play svg{width:18px;height:18px}
+.play[disabled]{opacity:.6;cursor:default}
+
+/* ---------- Tabs (mobile only) ---------- */
+.tabs{display:none}
+.play .sm{display:none}
+
+/* ---------- Phone ---------- */
+.phone{height:min(780px,calc(100dvh - 110px));min-height:560px;border-radius:44px;padding:11px;background:linear-gradient(160deg,#2B2560,#0E0B24);box-shadow:0 0 0 1.5px rgba(255,255,255,.08) inset,0 40px 80px -30px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.6)}
+.wa{height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:var(--wa-bg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;position:relative}
+.wa-status{background:var(--wa-head);color:#fff;font-size:.74rem;font-weight:600;display:flex;justify-content:space-between;padding:9px 22px 2px}
+.wa-head{background:var(--wa-head);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px 10px}
+.wa-head .back{width:20px;opacity:.9}
+.wa-av{width:38px;height:38px;border-radius:50%;flex:none;background:#fff;display:grid;place-items:center;color:var(--wa-head);font-weight:800;font-size:.95rem;letter-spacing:-.02em}
+.wa-who{flex:1;min-width:0}
+.wa-who b{display:flex;align-items:center;gap:5px;font-size:.98rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa-who b svg{flex:none;width:15px;height:15px}
+.wa-who small{display:block;font-size:.76rem;opacity:.85}
+.wa-icons{display:flex;gap:16px;opacity:.95}
+.wa-icons svg{width:20px;height:20px}
+.chat{flex:1;overflow-y:auto;padding:10px 10px 6px;display:flex;flex-direction:column;gap:4px;scroll-behavior:smooth;
+  background-color:var(--wa-bg);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23d8d1c4' stroke-width='1.2' opacity='.55'%3E%3Ccircle cx='14' cy='16' r='5'/%3E%3Cpath d='M48 10l6 6-6 6-6-6z'/%3E%3Cpath d='M20 52c4-6 10-6 14 0'/%3E%3Ccircle cx='62' cy='58' r='3'/%3E%3Cpath d='M58 34h10M63 29v10'/%3E%3C/g%3E%3C/svg%3E")}
+.sys{align-self:center;background:#FFF5C4;color:#54656F;font-size:.72rem;padding:5px 10px;border-radius:7px;text-align:center;max-width:88%;line-height:1.35;margin:4px 0 6px;box-shadow:0 1px .5px rgba(11,20,26,.1)}
+.day{align-self:center;background:#fff;color:#54656F;font-size:.72rem;padding:4px 10px;border-radius:7px;margin:4px 0;box-shadow:0 1px .5px rgba(11,20,26,.1)}
+.m{max-width:84%;padding:6px 9px 4px;border-radius:9px;font-size:.92rem;line-height:1.4;color:#111B21;box-shadow:0 1px .5px rgba(11,20,26,.13);white-space:pre-line;word-wrap:break-word;animation:pop .2s ease-out;position:relative}
+.m time{float:right;font-size:.66rem;color:#667781;margin:6px 0 -2px 10px;white-space:nowrap}
+.in{align-self:flex-start;background:#fff;border-top-left-radius:2px}
+.out{align-self:flex-end;background:var(--wa-out);border-top-right-radius:2px}
+.out time::after{content:"";display:inline-block;width:16px;height:10px;margin-left:3px;vertical-align:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10' fill='none' stroke='%2353BDEB' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 5.5l3 3L10 1.5M6.5 8.5L15 1.5'/%3E%3C/svg%3E") no-repeat}
+.m + .m.in, .m + .m.out{margin-top:0}
+.in + .out, .out + .in{margin-top:6px}
+.m b{font-weight:600}
+@keyframes pop{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
+.card{white-space:normal;background:#fff;border-radius:8px;margin:2px -3px 4px;overflow:hidden;border:1px solid #E7EEE5}
+.card .ch{background:linear-gradient(90deg,#075E54,#0B8A74);color:#fff;font-size:.78rem;font-weight:600;padding:7px 10px;display:flex;align-items:center;gap:6px}
+.card .cr{display:flex;justify-content:space-between;gap:10px;padding:6px 10px;font-size:.82rem;border-top:1px solid #F0F2EF}
+.card .cr span{color:#667781}
+.card .cr b{text-align:right}
+.typing{align-self:flex-start;background:#fff;border-radius:9px;border-top-left-radius:2px;padding:10px 13px;display:flex;gap:4px;box-shadow:0 1px .5px rgba(11,20,26,.13);margin-top:6px}
+.typing span{width:6px;height:6px;border-radius:50%;background:#8696A0;animation:b 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes b{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-2px)}}
+.opts{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-end;max-width:92%;justify-content:flex-end;margin:4px 0 2px}
+.opt{border:0;background:#fff;color:#008069;font-size:.84rem;font-weight:600;padding:8px 12px;border-radius:18px;box-shadow:0 1px .5px rgba(11,20,26,.15);line-height:1.15;text-align:center}
+.opt small{display:block;font-weight:400;font-size:.68rem;color:#667781;margin-top:2px}
+.opt:hover{background:#F2FFF9}
+.opt:disabled{color:#AEBAC1;cursor:not-allowed;background:#F7F7F7;box-shadow:none;text-decoration:line-through}
+.opts.used .opt{opacity:.45;pointer-events:none}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:6px 8px 2px;scrollbar-width:none;background:transparent}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid rgba(0,128,105,.35);color:#00745F;background:#fff;border-radius:999px;padding:6px 12px;font-size:.8rem;font-weight:500}
+.chip:hover{background:#F2FFF9}
+.bar{display:flex;gap:6px;padding:6px 7px 9px;align-items:center}
+.bar .box{flex:1;display:flex;align-items:center;background:#fff;border-radius:24px;padding:0 6px 0 14px;box-shadow:0 1px .5px rgba(11,20,26,.1)}
+.bar input{flex:1;min-width:0;border:0;padding:11px 0;font-size:.95rem;outline:none;background:transparent;font-family:inherit;color:#111B21}
+.bar .emo{width:22px;height:22px;color:#8696A0;flex:none;margin-right:8px}
+.bar button{width:44px;height:44px;border-radius:50%;border:0;background:#00A884;color:#fff;display:grid;place-items:center;flex:none}
+.bar button svg{width:20px;height:20px}
+.bar input:disabled{opacity:.6}
+
+/* ---------- Clinic dashboard ---------- */
+.dash{background:var(--paper);border-radius:24px;overflow:hidden;box-shadow:0 40px 80px -30px rgba(0,0,0,.7);display:flex;flex-direction:column;height:min(780px,calc(100dvh - 110px));min-height:560px}
+.dh{padding:18px 20px 14px;border-bottom:1px solid var(--line);background:#fff}
+.dh small{font-size:.74rem;color:var(--muted);font-weight:500}
+.dh h2{font:700 1.18rem "Bricolage Grotesque",sans-serif;letter-spacing:-.015em;margin-top:2px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.live{font:600 .72rem "Hind",sans-serif;color:#0E7A5C;background:#DDF8EE;padding:4px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.live i{width:6px;height:6px;border-radius:50%;background:#12B886;animation:pulse 2s infinite}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px 16px 6px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px 10px}
+.stat b{display:block;font:800 1.55rem "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;color:var(--ink);transition:color .3s}
+.stat span{display:block;font-size:.74rem;color:var(--muted);line-height:1.25;margin-top:1px}
+.stat.flash b{color:var(--violet)}
+.sec{padding:12px 16px 4px;font:600 .8rem "Hind",sans-serif;color:var(--muted);display:flex;justify-content:space-between}
+.feed{flex:1;overflow-y:auto;padding:2px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.ev{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px;animation:slide .35s ease-out}
+@keyframes slide{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+.ev .ic{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center}
+.ev .ic svg{width:17px;height:17px}
+.ev.lead .ic{background:#EEE9FF;color:var(--violet)}
+.ev.book .ic{background:#DDF8EE;color:#0E7A5C}
+.ev.rem .ic{background:#FFF3DA;color:#B7791F}
+.ev.urg .ic{background:#FFE4E4;color:var(--red)}
+.ev.info .ic{background:#EAF2FF;color:#2F6FDB}
+.ev .tx{flex:1;min-width:0;font-size:.86rem;line-height:1.38;color:var(--text)}
+.ev .tx b{font-weight:600}
+.ev .tx small{display:block;color:var(--muted);font-size:.76rem;margin-top:1px}
+.ev time{flex:none;font-size:.72rem;color:var(--muted)}
+.empty{margin:auto;text-align:center;color:var(--muted);font-size:.9rem;padding:30px 20px;line-height:1.5}
+.empty svg{width:42px;height:42px;color:#C8C3E8;margin-bottom:8px}
+.df{padding:12px 16px;border-top:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.82rem;color:var(--muted)}
+.df a{color:#fff;background:var(--ink);text-decoration:none;font-weight:600;padding:9px 14px;border-radius:10px;white-space:nowrap}
+
+.foot{color:#8E88BE;font-size:.76rem;text-align:center;padding:0 16px 18px;line-height:1.5}
+.foot a{color:var(--mint);text-decoration:none}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1120px){
+  .stage{grid-template-columns:400px minmax(0,1fr);gap:28px}
+  .intro{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .intro p{max-width:48ch}
+  .try{display:none}
+  .play{margin-top:0}
+}
+@media (max-width:820px){
+  body{background:var(--ink)}
+  .brandbar{padding:10px 14px}
+  .pill{display:none}
+  .stage{display:flex;flex-direction:column;gap:0;padding:0;align-items:stretch}
+  .intro{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:2px 14px 12px}
+  .intro h1{font-size:1.22rem;line-height:1.12}
+  .intro h1 br{display:none}
+  .intro h1 em{display:block}
+  .intro p{display:none}
+  .play{margin-top:0;padding:10px 13px;font-size:.84rem;border-radius:12px;flex:none}
+  .play .lg{display:none}
+  .play .sm{display:inline}
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 12px 10px;padding:4px;border-radius:14px;background:rgba(255,255,255,.08)}
+  .tab{border:0;background:transparent;color:#CFCAF5;font-weight:600;font-size:.9rem;padding:9px 6px;border-radius:10px;position:relative}
+  .tab[aria-selected="true"]{background:#fff;color:var(--ink)}
+  .tab .badge{display:none;position:absolute;top:4px;right:10px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:.68rem;line-height:18px}
+  .tab .badge.on{display:inline-block}
+  .phone{height:calc(100dvh - 186px);min-height:470px;border-radius:0;padding:0;background:none;box-shadow:none}
+  .wa{border-radius:18px 18px 0 0}
+  .wa-status{display:none}
+  .dash{height:calc(100dvh - 186px);min-height:470px;border-radius:18px 18px 0 0;box-shadow:none}
+  .hide-m{display:none !important}
+  .foot{padding:10px 16px 14px;background:var(--ink)}
+}
+/* ---------- Additions for the generic demo ---------- */
+.brandbar .cta{color:var(--ink);background:var(--mint);text-decoration:none;font-weight:600;font-size:.86rem;padding:8px 14px;border-radius:10px;white-space:nowrap}
+.brandbar .right{display:flex;align-items:center;gap:10px}
+.intro .note{margin-top:18px;font-size:.84rem;color:#A9A3D8;max-width:36ch;line-height:1.45}
+
+/* story captions inside the chat */
+.cap{align-self:center;display:flex;gap:8px;align-items:center;background:#1C1645;color:#fff;font-size:.76rem;font-weight:600;padding:7px 12px 6px;border-radius:999px;margin:8px 0 6px;max-width:94%;line-height:1.3;box-shadow:0 6px 18px -8px rgba(18,14,46,.6);animation:pop .25s ease-out}
+.cap b{flex:none;width:19px;height:19px;border-radius:50%;background:var(--mint);color:var(--ink);display:grid;place-items:center;font-size:.7rem}
+
+/* location card in chat */
+.loc{white-space:normal;display:block;margin:2px -3px 4px;border-radius:8px;overflow:hidden;border:1px solid #E7EEE5;background:#fff;text-decoration:none;color:inherit}
+.loc .map{height:92px;position:relative;background:
+  linear-gradient(90deg,transparent 47%,#fff 47%,#fff 53%,transparent 53%),
+  linear-gradient(0deg,transparent 58%,#fff 58%,#fff 64%,transparent 64%),
+  linear-gradient(35deg,transparent 30%,#F4E7B8 30%,#F4E7B8 34%,transparent 34%),
+  #E3EEDC}
+.loc .map::after{content:"";position:absolute;left:50%;top:40%;width:22px;height:22px;margin:-22px 0 0 -11px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#E5484D;box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.loc .lt{padding:7px 10px 8px;font-size:.8rem;line-height:1.35}
+.loc .lt b{display:block;font-size:.84rem}
+.loc .lt span{color:#667781}
+
+/* dashboard body */
+.stats{grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 14px 4px}
+.stat{padding:9px 10px 8px;border-radius:12px}
+.stat b{font-size:1.32rem}
+.stat span{font-size:.7rem}
+.dbody{flex:1;overflow-y:auto;padding-bottom:12px}
+.dbody .feed{overflow:visible;flex:none;padding:2px 14px 4px}
+.ev.old{opacity:.62}
+.ev.new{box-shadow:0 0 0 2px rgba(109,74,255,.35)}
+.ev .tag{display:inline-block;font-size:.64rem;font-weight:700;color:#fff;background:var(--violet);border-radius:5px;padding:1px 5px 0;margin-left:5px;vertical-align:1px}
+.ev.urg{border-color:#FFC9C9;background:#FFF8F8}
+.appts{margin:2px 14px 0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ap{display:grid;grid-template-columns:84px 1fr auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid #F0EEF8;font-size:.84rem}
+.ap:first-child{border-top:0}
+.ap .t{font-weight:600;color:var(--ink);line-height:1.2}
+.ap .t small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
+.ap .n{min-width:0;line-height:1.25}
+.ap .n small{display:block;color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap .src{font-size:.66rem;font-weight:700;color:#0E7A5C;background:#DDF8EE;border-radius:6px;padding:3px 6px 2px;white-space:nowrap}
+.ap.fresh{background:#F4F0FF;animation:slide .35s ease-out}
+.ap.fresh .src{background:var(--violet);color:#fff}
+.ap.gone{opacity:.45;text-decoration:line-through}
+.dash.glow{box-shadow:0 0 0 3px var(--mint),0 40px 80px -30px rgba(0,0,0,.7);transition:box-shadow .3s}
+.df a{background:#00A884}
+
+/* end-of-story call to action */
+.endcta{align-self:stretch;margin:8px 4px 4px;background:#fff;border-radius:12px;padding:12px;text-align:center;box-shadow:0 1px .5px rgba(11,20,26,.13);animation:pop .25s ease-out}
+.endcta p{font-size:.86rem;color:#111B21;line-height:1.4}
+.endcta a{display:inline-block;margin-top:9px;background:#00A884;color:#fff;text-decoration:none;font-weight:600;font-size:.86rem;padding:9px 14px;border-radius:10px}
+
+@media (max-width:820px){
+  .brandbar .cta{font-size:.78rem;padding:7px 10px}
+  .stats{padding:10px 12px 2px;gap:6px}
+  .stat{padding:7px 7px 6px}
+  .stat b{font-size:1.12rem}
+  .stat span{font-size:.64rem}
+  .ap{grid-template-columns:70px 1fr auto;padding:8px 10px}
+  .dbody .feed{padding:2px 12px 4px}
+  .appts{margin:2px 12px 0}
+  .df{font-size:.76rem}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;scroll-behavior:auto !important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="brandbar">
+    <a class="brand" href="https://povarta.com/">
+      <div class="logo">P</div>
+      <div><b>Povarta</b><span>AI receptionist for clinics</span></div>
+    </a>
+    <div class="right">
+      <div class="pill"><i></i>Live demo · sample clinic</div>
+      <a class="cta" id="topcta" href="#" target="_blank" rel="noopener">Apne clinic ke liye</a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="intro">
+      <div>
+        <h1>Raat 12 baje bhi,<br><em>koi patient miss nahi.</em></h1>
+        <p>Yeh ek sample dental clinic ka AI WhatsApp receptionist hai. Patient ki tarah kuch bhi likhiye, aur dekhiye doctor ki screen par kya aata hai.</p>
+      </div>
+      <div class="try">
+        <div>Hindi, English ya Hinglish, jaise patient likhe</div>
+        <div>"Kal shaam 6 baje" jaisa time khud samajhkar book karta hai</div>
+        <div>Dard ya emergency ho toh doctor ko turant alert</div>
+        <div>Reminder khud bhejta hai, toh patient kam bhoolte hain</div>
+      </div>
+      <button class="play" id="play" type="button">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        <span class="lg">20 second ka demo dekhiye</span><span class="sm">Demo dekhiye</span>
+      </button>
+      <p class="note">Aapke clinic mein yeh aapke asli timings, doctors aur address se chalega, aapke apne WhatsApp number par.</p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Demo view">
+      <button class="tab" role="tab" id="tab-p" aria-selected="true" aria-controls="phone">Patient ka WhatsApp</button>
+      <button class="tab" role="tab" id="tab-d" aria-selected="false" aria-controls="dash">Doctor ki screen <span class="badge" id="badge">0</span></button>
+    </div>
+
+    <section class="phone" id="phone" role="tabpanel" aria-labelledby="tab-p">
+      <div class="wa">
+        <div class="wa-status" aria-hidden="true"><span id="sbtime">9:41</span><span>5G ▮▮▮ 92%</span></div>
+        <div class="wa-head">
+          <svg class="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          <div class="wa-av" aria-hidden="true">SC</div>
+          <div class="wa-who">
+            <b>Smile Care Dental Clinic
+              <svg viewBox="0 0 24 24" aria-label="Business account"><path fill="#25D366" d="M12 1.5l2.6 1.9 3.2-.1 1 3.1 2.6 1.9-1 3.1 1 3.1-2.6 1.9-1 3.1-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3.1-2.6-1.9 1-3.1-1-3.1 2.6-1.9 1-3.1 3.2.1z"/><path d="M8 12.2l2.6 2.6L16.2 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </b>
+            <small id="presence">online</small>
+          </div>
+          <div class="wa-icons" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>
+          </div>
+        </div>
+        <div class="chat" id="chat" aria-live="polite">
+          <div class="sys">🔒 Sample clinic, demo ke liye banaya gaya. Patient ki tarah kuch bhi likhiye, koi asli booking nahi hogi.</div>
+          <div class="day">TODAY</div>
+        </div>
+        <div class="chips" id="chips" aria-label="Suggested messages"></div>
+        <form class="bar" id="form" autocomplete="off">
+          <label class="box">
+            <svg class="emo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="10" r=".6" fill="currentColor"/><circle cx="15" cy="10" r=".6" fill="currentColor"/></svg>
+            <input id="inp" aria-label="Type a message" placeholder="Message likhiye…">
+          </label>
+          <button type="submit" aria-label="Send">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4l17.5-7.5a1 1 0 0 0 0-1.8L3.4 3.6a.9.9 0 0 0-1.3 1L4 11l9 1-9 1-1.9 6.4a.9.9 0 0 0 1.3 1z"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section class="dash hide-m" id="dash" role="tabpanel" aria-labelledby="tab-d">
+      <div class="dh">
+        <small>Smile Care Dental Clinic · reception screen</small>
+        <h2>Aaj ka WhatsApp <span class="live"><i></i>Assistant on duty</span></h2>
+      </div>
+      <div class="stats">
+        <div class="stat" id="s1"><b>37</b><span>Sawaalon ke jawab</span></div>
+        <div class="stat" id="s2"><b>6</b><span>Appointments book</span></div>
+        <div class="stat" id="s3"><b>9</b><span>Clinic band hone par</span></div>
+        <div class="stat"><b>3 sec</b><span>Reply ka time</span></div>
+      </div>
+      <div class="dbody" id="dbody">
+        <div class="sec"><span>Live activity</span><span id="clk"></span></div>
+        <div class="feed" id="feed"></div>
+        <div class="sec"><span>Aane wali appointments</span><span>WhatsApp se bani</span></div>
+        <div class="appts" id="appts"></div>
+      </div>
+      <div class="df"><span>Aapke clinic ke liye 5 se 7 din mein live</span><a id="dashcta" href="#" target="_blank" rel="noopener">WhatsApp par baat kijiye</a></div>
+    </section>
+  </main>
+
+  <p class="foot">Sample clinic, made up for this demo by <a href="https://povarta.com/">Povarta</a>. For your clinic it uses your real timings, doctors and address, on your own WhatsApp number.</p>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ================= Clinic (sample, made up) ================= */
+const CLINIC = {
+  name: "Smile Care Dental Clinic",
+  short: "Smile Care",
+  addrHL: "Shop 14, Main Market, Model Town (HDFC Bank ke saamne)",
+  addrEN: "Shop 14, Main Market, Model Town (opposite HDFC Bank)",
+  addrHI: "दुकान 14, मेन मार्केट, मॉडल टाउन (HDFC बैंक के सामने)",
+  sessions: [[600, 840], [1020, 1260]],      /* 10:00–14:00 and 17:00–21:00 */
+  closedDay: 0,                               /* Sunday */
+  fee: 300,
+  docs: {
+    am: {name: "Dr. Rohit Sharma", deg: "BDS", hl: "RCT, implant, daant nikalna", en: "root canals, implants, extractions", hi: "रूट कैनाल, इम्प्लांट, दाँत निकालना"},
+    pm: {name: "Dr. Ananya Sharma", deg: "MDS, orthodontist", hl: "braces, aligners, bachchon ke daant", en: "braces, aligners, children's dentistry", hi: "ब्रेसेस, एलाइनर, बच्चों के दाँत"}
+  }
+};
+const WA = "https://wa.me/916202160657?text=" + encodeURIComponent("Hi Povarta, maine demo dekha. Mere clinic ke liye free demo chahiye.");
+
+/* ================= Helpers ================= */
+const $ = id => document.getElementById(id);
+const chat = $("chat"), inp = $("inp"), chips = $("chips"), feed = $("feed"), appts = $("appts");
+const DAY_HL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const DAY_SH = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const DAY_HI = ["रविवार","सोमवार","मंगलवार","बुधवार","गुरुवार","शुक्रवार","शनिवार"];
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+let fakeClock = null, busy = false, autoplay = false;
+let lang = "hl";                         /* hl Hinglish · en English · hi Hindi */
+let flow = null;                         /* null | day | slot | name | concern */
+let bk = {}, booked = null, pending = null, misses = 0;
+let stats = {q: 37, b: 6, a: 9}, unread = 0;
+
+const clock = () => fakeClock ? new Date(fakeClock) : new Date();
+const T = (hl, en, hi) => lang === "en" ? (en ?? hl) : lang === "hi" ? (hi ?? hl) : hl;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nowMins = () => { const d = clock(); return d.getHours() * 60 + d.getMinutes(); };
+const fmt = m => { const h = Math.floor(m / 60), mm = m % 60; return `${(h % 12) || 12}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+const hhmm = d => fmt(d.getHours() * 60 + d.getMinutes());
+const dayStart = d => { const x = new Date(d); x.setHours(12, 0, 0, 0); return x; };
+const addDays = (d, n) => { const x = dayStart(d); x.setDate(x.getDate() + n); return x; };
+const sameDay = (a, b) => a.toDateString() === b.toDateString();
+const isClosedDay = d => d.getDay() === CLINIC.closedDay;
+const inHours = m => CLINIC.sessions.some(([a, b]) => m >= a && m <= b - 30);
+const isOpenNow = () => !isClosedDay(clock()) && CLINIC.sessions.some(([a, b]) => nowMins() >= a && nowMins() < b);
+const docFor = m => m < 900 ? CLINIC.docs.am : CLINIC.docs.pm;
+const dateTxt = d => `${d.getDate()} ${MON[d.getMonth()]}`;
+
+function dayWord(d){
+  const diff = Math.round((dayStart(d) - dayStart(clock())) / 864e5);
+  if (diff === 0) return T("aaj", "today", "आज");
+  if (diff === 1) return T("kal", "tomorrow", "कल");
+  return T(DAY_HL[d.getDay()], DAY_HL[d.getDay()], DAY_HI[d.getDay()]);
+}
+const cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+const whenTxt = (d, m) => `${cap1(dayWord(d))} (${DAY_SH[d.getDay()]}, ${dateTxt(d)}) ${fmt(m)}`;
+
+/* a stable, believable set of already-booked slots */
+function taken(d, m){
+  if (autoplay) return false;
+  const h = (d.getDate() * 31 + d.getMonth() * 7 + m / 30 * 13) % 9;
+  return h === 0 || h === 4;
+}
+function freeSlots(d, after){
+  const out = [];
+  for (const [a, b] of CLINIC.sessions)
+    for (let m = a; m <= b - 30; m += 30)
+      if (!taken(d, m) && !(sameDay(d, clock()) && m <= nowMins() + 30) && (after == null || m > after)) out.push(m);
+  return out;
+}
+function nextOpenDay(from){
+  let d = dayStart(from);
+  for (let i = 0; i < 10; i++){ if (!isClosedDay(d) && freeSlots(d).length) return d; d = addDays(d, 1); }
+  return d;
+}
+
+/* ================= Language & text normalising ================= */
+function norm(raw){
+  let t = raw.normalize("NFD").toLowerCase()
+    .replace(/़/g, "").replace(/ँ/g, "ं")
+    .replace(/[०-९]/g, c => "०१२३४५६७८९".indexOf(c))
+    .replace(/[’'`]/g, "").replace(/[?!,;"()।*]/g, " ");
+  return (" " + t.replace(/\s+/g, " ").trim() + " ").normalize("NFC");
+}
+function detectLang(raw){
+  if (/[ऀ-ॿ]/.test(raw)) return "hi";
+  const t = " " + raw.toLowerCase().replace(/[^a-z0-9\s]/g, " ") + " ";
+  if (/\s(hai|hain|kya|kab|kal|aaj|parso|mujhe|mera|meri|mere|karna|karwana|chahiye|chahie|kitna|kitne|kitni|nahi|nhi|daant|dant|dard|sakta|sakti|sakte|milega|milegi|kaise|kahan|kaha|kidhar|batao|bataiye|bhai|ji|haan|han|theek|thik|wala|wali|ke|ki|ka|ko|se|mein|me|aap|apka|aapka|subah|shaam|sham|raat|dopahar|baje|bje|dikhana|baat|abhi|hoga|hogi|ho|lagega|lagta|kar|karo|dijiye|kijiye|tak|bhi)\s/.test(t)) return "hl";
+  if (/[a-z]/.test(t)) return "en";
+  return lang;
+}
+const has = (s, list) => list.some(w => w instanceof RegExp ? w.test(s) : s.includes(w));
+
+/* ================= Understanding dates & times ================= */
+function parseWhen(s){
+  const r = {day: null, mins: null, timeGiven: false, per: null};
+  const today = dayStart(clock());
+  if (/ (parso|parson|parsoon|day after tomorrow) |परसो/.test(s)) r.day = addDays(today, 2);
+  else if (/ (kal|kl|kall|tomorrow|tmrw|tmr|tomorow|tommorow) |(^| )कल /.test(s)) r.day = addDays(today, 1);
+  else if (/ (aaj|aj|today|tonight|abhi) | आज |अभी/.test(s)) r.day = today;
+  else {
+    const WD = [[/sunday|ravivar|raviwar|itwar|रविवार|इतवार/, 0], [/monday|somvar|somwar|सोमवार/, 1], [/tuesday|mangalvar|mangalwar|मंगलवार/, 2],
+      [/wednesday|budhvar|budhwar|बुधवार/, 3], [/thursday|guruvar|guruwar|brihaspativar|गुरुवार|बृहस्पतिवार/, 4], [/friday|shukravar|shukrawar|शुक्रवार/, 5],
+      [/saturday|shanivar|shaniwar|शनिवार/, 6]];
+    for (const [re, n] of WD) if (re.test(s)){ r.day = addDays(today, (n - today.getDay() + 7) % 7); break; }
+    const dm = s.match(/ (\d{1,2})\s*(tarikh|tareekh|tarik|तारीख|तारीक|th|st|nd|rd|dec|december|jan|january) /);
+    if (!r.day && dm && +dm[1] >= 1 && +dm[1] <= 31){
+      let d = dayStart(today); d.setDate(+dm[1]);
+      if (d < today) { d = dayStart(today); d.setMonth(d.getMonth() + 1, +dm[1]); }
+      r.day = d;
+    }
+  }
+
+  let h = null, m = 0, mm;
+  if (/subah|savere|morning|सुबह|सवेरे/.test(s)) r.per = "am"; else if (/shaam|sham |evening|शाम|raat|night|रात|dopahar|afternoon|दोपहर/.test(s)) r.per = "pm";
+  const P = "(subah|sube|subha|savere|morning|सुबह|सवेरे|dopahar|dopehar|dophar|afternoon|noon|दोपहर|shaam|sham|evening|शाम|raat|rat|night|रात)";
+  if ((mm = s.match(/(saade|sade|saadhe|साढे)\s*(\d{1,2})/))) { h = +mm[2]; m = 30; }
+  else if ((mm = s.match(/(sawa|सवा)\s*(\d{1,2})/))) { h = +mm[2]; m = 15; }
+  else if ((mm = s.match(/(paune|पौने)\s*(\d{1,2})/))) { h = +mm[2] - 1; m = 45; }
+  else if (/ (dedh|डेढ) /.test(s) && /(baje|bje|बजे)/.test(s)) { h = 1; m = 30; }
+  else if (/ (dhai|dhaai|ढाई) /.test(s) && /(baje|bje|बजे)/.test(s)) { h = 2; m = 30; }
+  else if ((mm = s.match(/(?:^|\s)(\d{1,2})\s*[:.]\s*(\d{2})(?=\s|am|pm|$)/))) { h = +mm[1]; m = +mm[2]; }
+  else if ((mm = s.match(/(?:^|\s)(\d{1,2})\s*(am|pm|a\.m|p\.m|baje|bje|बजे|o clock|oclock|o'clock)/))) h = +mm[1];
+  else if ((mm = s.match(new RegExp(P + "\\s*(?:ko\\s*|को\\s*|ke\\s*|के\\s*|at\\s*)?(\\d{1,2})(?!\\d)")))) h = +mm[2];
+  if (h == null || h > 23 || m > 59) return r;
+
+  const ap = /\d\s*(pm|p\.m)/.test(s) ? "pm" : /\d\s*(am|a\.m)/.test(s) ? "am" : null;
+  const pm = s.match(new RegExp(P));
+  const per = !pm ? null : /subah|sube|subha|savere|morning|सुबह|सवेरे/.test(pm[1]) ? "am" : /dopahar|dopehar|dophar|afternoon|noon|दोपहर/.test(pm[1]) ? "noon" : /shaam|sham|evening|शाम/.test(pm[1]) ? "eve" : "night";
+  let H;
+  if (h > 12) H = h;
+  else if (ap === "am") H = h % 12;
+  else if (ap === "pm") H = h % 12 + 12;
+  else if (per === "am") H = h % 12 === 0 ? 12 : h;
+  else if (per === "noon") H = h <= 5 ? h % 12 + 12 : h;
+  else if (per === "eve") H = h < 12 ? h + 12 : h;
+  else if (per === "night") H = h >= 1 && h <= 4 ? h : h === 12 ? 0 : h % 12 + 12;
+  else { const a = h % 12, p = h % 12 + 12; H = inHours(a * 60 + m) ? a : inHours(p * 60 + m) ? p : (h >= 8 && h <= 11 ? a : p); }
+  r.mins = H * 60 + m; r.timeGiven = true;
+  if (per === "night" && H < 5 && !r.day) r.day = addDays(today, sameDayNight() ? 0 : 1);
+  return r;
+}
+const sameDayNight = () => clock().getHours() < 5;
+
+/* ================= Vocabulary ================= */
+const W = {
+  yes: /^ (haan|han|haa|ha|hn|ji|ji haan|ji han|yes|yep|yeah|ya|y|ok|okay|okk|k|theek hai|thik hai|thik h|sahi hai|sure|zaroor|jarur|jaroor|done|chalega|kar do|kardo|kar dijiye|book karo|book kar do|please|pls|हाँ|हां|हा|जी|जी हाँ|जी हां|ठीक है|सही है|जरूर|कर दो|कर दीजिए|कर दीजिये|ओके|चलेगा)( ji| please| जी)? $/,
+  no: /^ (nahi|nahin|nhi|na|no|nope|mat|rehne do|abhi nahi|not now|नहीं|नही|ना|रहने दो|अभी नहीं)( ji| जी)? $/,
+  greet: [" hi ", " hii ", " hiii ", " hello ", " helo ", " hey ", " namaste ", " namaskar ", " good morning ", " good evening ", " good afternoon ", "नमस्ते", "नमस्कार", " हाय ", " हेलो ", " हैलो ", "प्रणाम"],
+  book: ["appointment", "apointment", "appoint", "apoint", " book", "booking", " slot", "milna", "milne", "dikhana", "dikhane", "dikha sakte", "dikhaana", "consult", " visit", "aana hai", "aana tha", "aa sakta", "aa sakti", "aa sakte", "aa jaun", "aa jau", " aaun", " aau ", "checkup", "check up", "check-up", "time milega", "time chahiye", "time dena", "time de do", "samay chahiye",
+         "अपॉइ", "अपोइ", "अपाइ", "एपॉइ", "एपोइ", "अप्वाइ", "बुक", "मिलना", "मिलने", "दिखा", "चेकअप", "चेक अप", "आना है", "आना था", "आ सकत", "आ जाऊ", "आऊं", "स्लॉट", "टाइम मिलेगा", "टाइम चाहिए", "समय चाहिए", "समय मिलेगा"],
+  hours: ["timing", "timings", "time kya", "kab khul", "kab tak", "khula", "khulta", "khulega", "open", " band ", "band hai", "close", "closing", " hours", "kitne baje", "kab baith", "samay kya", "sunday", "ravivar", "itwar",
+          "टाइमिंग", "समय क्या", "खुल", "बंद", "कब तक", "कितने बजे", "रविवार", "इतवार"],
+  addr: ["address", "adress", "kahan", " kaha ", "kidhar", "where", "location", "locaton", " map", " pata ", "direction", " route", "kaise aaye", "kaise aayen", "kaise pahunch", "nearest", "landmark",
+         "पता", "कहाँ", "कहां", "किधर", "लोकेशन", "एड्रेस", "रास्ता"],
+  fee: [/ (kitna|kitne|kitni|kitnaa)(?! *(baje|bje|din|sitting|time|der|ghante|ghanta|minute|log|baar|saal|mahine|tak))/, " fee", "fees", "price", "cost", "charge", "paisa", "paise", " rate", "kharcha", "kharch", "budget", " rs", "₹", "rupay", "rupees", "how much",
+        /(कितना|कितने|कितनी)(?! *(बजे|दिन|सिटिंग|समय|देर|घंटे|मिनट|लोग|बार|साल|महीने|तक))/, "फीस", "खर्च", "चार्ज", "पैसे", "पैसा", "रेट", "दाम", "रुपये", "रुपए", "कीमत"],
+  pain: ["dard", " pain", "painful", "ache", "hurt", "swell", "sujan", "soojan", "suzan", "bleed", "khoon", "emergency", "urgent", "toot", "tut gaya", "broke", "broken", "accident", " pus ", "pas aa", "abscess", "bahut taklif", "takleef",
+         "दर्द", "सूज", "सुज", "खून", "टूट", "इमरजेंसी", "पस", "तकलीफ", "मवाद"],
+  gums: ["masood", "masud", "masoor", "gum", "मसूड", "मसूढ"],
+  cancel: ["cancel", "cancl", "radd", " nahi aa paunga", " nahi aa paungi", " nahi aa sakta", " nahi aa sakti", "कैंसल", "रद्द", "नहीं आ पा"],
+  resched: ["reschedule", "re-schedule", "postpone", "change", "badal", "badalna", " shift", "aage kar", "prepone", "बदल", "आगे कर"],
+  doctor: ["doctor", " dr ", " dr.", "daktar", "doc ", "dentist", "lady", "female", "mahila", "डॉक्टर", "डाक्टर", "डेंटिस्ट", "महिला", "लेडी"],
+  parking: ["parking", "park kar", "gaadi", "gadi", "car ", "पार्किंग", "गाडी"],
+  pay: [" upi", " card", "cash", "payment", " emi", "insurance", "bima", "mediclaim", "cghs", "gpay", "paytm", "phonepe", "बीमा", "इंश्योरेंस", "ईएमआई", "पेमेंट", "कार्ड", "कैश", "यूपीआई"],
+  report: ["report", "x-ray", "xray", "x ray", "opg", "रिपोर्ट", "एक्सरे", "एक्स रे"],
+  bot: [" bot", "robot", " ai ", "insaan", "real person", "machine", "computer", "automatic", "रोबोट", "इंसान", "मशीन"],
+  human: ["baat karni", "baat kara", "baat karwa", "call karo", "call kar", "call me", "phone karo", "phone kar", "talk to", "speak to", "staff", "reception", "number do", "number dijiye", "contact number", "बात करनी", "बात कराओ", "बात करवा", "कॉल", "फोन", "नंबर"],
+  thanks: ["thank", "thnx", "thx", "shukriya", "dhanyavad", "dhanyawad", "dhanyvad", "धन्यवाद", "शुक्रिया", "थैंक"],
+  bye: [" bye", "good night", "gn ", "alvida", "बाय", "शुभ रात्रि"],
+  menu: [" help", " menu", "kya kya", "kya kar sakte", "what can you", "options", "मदद", "क्या क्या"]
+};
+
+const TREAT = [
+  {id: "aligner", k: ["invisalign", "aligner", "clear brace", "transparent", "invisible", "एलाइनर", "इनविजलाइन", "अलाइनर"], name: "Clear aligners (Invisalign)", nhi: "क्लियर एलाइनर (Invisalign)", doc: "pm",
+   hl: "Clear aligners transparent trays hote hain jo bina taar ke daant dheere dheere seedhe karte hain. Kisi ko pata bhi nahi chalta 😊 Aksar 6 se 18 mahine lagte hain. Pehli visit mein doctor scan karke poora plan batate hain.",
+   en: "Clear aligners are transparent trays that straighten teeth without wires, and almost nobody notices them 😊 Treatment usually takes 6 to 18 months. At the first visit the doctor scans your teeth and explains the full plan.",
+   hi: "क्लियर एलाइनर पारदर्शी ट्रे होते हैं जो बिना तार के दाँत धीरे-धीरे सीधे करते हैं, किसी को पता भी नहीं चलता 😊 आमतौर पर 6 से 18 महीने लगते हैं। पहली विज़िट में डॉक्टर स्कैन करके पूरा प्लान बताते हैं।"},
+  {id: "braces", k: ["brace", "braces", "tedh", "tede", "tedha", "crooked", "gap", " taar", "ब्रेसेस", "ब्रेस", "तार", "टेढ", "गैप"], name: "Braces", nhi: "ब्रेसेस", doc: "pm",
+   hl: "Tedhe ya door-door daanton ke liye metal, ceramic (daant ke rang wale) aur clear aligners, teeno option hain. Ilaaj aksar 12 se 24 mahine chalta hai. Dr. Ananya (orthodontist) checkup karke batayengi ki aapke liye kaunsa sahi rahega.",
+   en: "For crooked or gapped teeth we offer metal braces, tooth-coloured ceramic braces and clear aligners. Treatment usually takes 12 to 24 months. Dr. Ananya, our orthodontist, will suggest the right one after a checkup.",
+   hi: "टेढ़े या दूर-दूर दाँतों के लिए मेटल, सिरेमिक (दाँत के रंग वाले) और क्लियर एलाइनर, तीनों विकल्प हैं। इलाज आमतौर पर 12 से 24 महीने चलता है। डॉ. अनन्या (ऑर्थोडॉन्टिस्ट) चेकअप करके बताएँगी कि आपके लिए कौन सा सही है।"},
+  {id: "implant", k: ["implant", "missing", "nakli daant", "naya daant", "daant nahi", "daant gir", "इम्प्लांट", "इंप्लांट", "नकली दांत", "नया दांत", "दांत गिर"], name: "Dental implant", nhi: "डेंटल इम्प्लांट", doc: "am",
+   hl: "Gire hue daant ki jagah implant sabse pakka ilaaj hai, bilkul asli daant jaisa lagta aur chalta hai. Pehle X-ray aur checkup hota hai, phir doctor poora plan batate hain.",
+   en: "An implant is the most permanent way to replace a missing tooth, and it looks and works like a natural one. It starts with an X-ray and a checkup, then the doctor explains the full plan.",
+   hi: "गिरे हुए दाँत की जगह इम्प्लांट सबसे पक्का इलाज है, बिल्कुल असली दाँत जैसा लगता और चलता है। पहले X-ray और चेकअप होता है, फिर डॉक्टर पूरा प्लान बताते हैं।"},
+  {id: "rct", k: ["rct", "root canal", "rootcanal", "रूट कैनाल", "रूट केनाल", "आरसीटी", "नस का"], name: "Root canal (RCT)", nhi: "रूट कैनाल (RCT)", doc: "am",
+   hl: "RCT ab bilkul aaram se hota hai, sunn karke, dard nahi hota. Aksar 1 se 2 sitting lagti hain. Pehle X-ray se doctor dekhte hain ki RCT zaroori hai ya nahi.",
+   en: "A root canal today is done under anaesthesia and is comfortable. It usually takes 1 to 2 sittings. The doctor first checks on an X-ray whether it's really needed.",
+   hi: "RCT अब बिल्कुल आराम से होता है, सुन्न करके, दर्द नहीं होता। आमतौर पर 1 से 2 सिटिंग लगती हैं। पहले X-ray से डॉक्टर देखते हैं कि RCT ज़रूरी है या नहीं।"},
+  {id: "clean", k: ["clean", "scaling", "safai", "saaf", "tartar", "peele", "peela", "yellow", "stain", "daag", "सफाई", "साफ", "क्लीनिंग", "स्केलिंग", "पीले", "पीला", "दाग"], name: "Cleaning (scaling)", nhi: "सफ़ाई (स्केलिंग)", doc: "am",
+   hl: "Cleaning (scaling) se jama hua tartar aur daag hat jaate hain, 30 se 40 minute lagte hain aur dard nahi hota. Saal mein 1 se 2 baar karwana achha rehta hai.",
+   en: "Scaling removes tartar and stains in 30 to 40 minutes and doesn't hurt. Once or twice a year is ideal.",
+   hi: "सफ़ाई (स्केलिंग) से जमा हुआ टार्टर और दाग हट जाते हैं, 30 से 40 मिनट लगते हैं और दर्द नहीं होता। साल में 1 से 2 बार करवाना अच्छा रहता है।"},
+  {id: "white", k: ["whiten", "whitening", "white", "safed", "chamak", "सफेद", "व्हाइटनिंग", "चमक"], name: "Teeth whitening", nhi: "दाँत सफ़ेद करना (व्हाइटनिंग)", doc: "am",
+   hl: "Whitening ek hi sitting mein daanton ko kai shade safed kar deta hai, takreeban 1 ghanta lagta hai. Doctor pehle dekh lete hain ki daant iske liye theek hain.",
+   en: "Whitening lightens teeth by several shades in a single one-hour sitting. The doctor first checks that your teeth are suitable.",
+   hi: "व्हाइटनिंग एक ही सिटिंग में दाँतों को कई शेड सफ़ेद कर देता है, लगभग 1 घंटा लगता है। डॉक्टर पहले देख लेते हैं कि दाँत इसके लिए ठीक हैं।"},
+  {id: "fill", k: ["filling", "cavity", "keeda", "kida", "keede", "sadan", "chhed", "hole", "फिलिंग", "कैविटी", "कीडा", "कीडे", "सडन", "छेद"], name: "Filling", nhi: "फ़िलिंग", doc: "am",
+   hl: "Cavity (keeda) ke liye daant ke rang ki filling hoti hai, aksar usi din ek sitting mein ho jaati hai.",
+   en: "Cavities are fixed with tooth-coloured fillings, usually the same day in one sitting.",
+   hi: "कैविटी (कीड़ा) के लिए दाँत के रंग की फ़िलिंग होती है, आमतौर पर उसी दिन एक सिटिंग में हो जाती है।"},
+  {id: "kids", k: ["bachch", "bacch", "beta", "beti", " child", " kid", "baby", "बच्च", "बेटा", "बेटी", "बेबी"], name: "Kids dentistry", nhi: "बच्चों के दाँत", doc: "pm",
+   hl: "Bachchon ke liye Dr. Ananya shaam ko baithti hain, bahut pyaar se aur bina dar ke ilaaj karti hain 😊 Bachche ko kisi bhi umar mein dikha sakte hain.",
+   en: "Dr. Ananya sees children in the evenings and treats them gently and without fear 😊 Children of any age are welcome.",
+   hi: "बच्चों के लिए डॉ. अनन्या शाम को बैठती हैं, बहुत प्यार से और बिना डर के इलाज करती हैं 😊 बच्चे को किसी भी उम्र में दिखा सकते हैं।"},
+  {id: "wisdom", k: ["wisdom", "akal", "akkal", "daadh", "daad", "अक्ल", "अकल", "दाढ"], name: "Wisdom tooth", nhi: "अक्ल दाढ़", doc: "am",
+   hl: "Akal daadh mein dard ya soojan aam baat hai. X-ray dekhkar doctor batate hain ki nikalni padegi ya dawai se theek ho jaayegi.",
+   en: "Pain or swelling around a wisdom tooth is common. After an X-ray the doctor will tell you whether it needs removal or can be managed with medicine.",
+   hi: "अक्ल दाढ़ में दर्द या सूजन आम बात है। X-ray देखकर डॉक्टर बताते हैं कि निकालनी पड़ेगी या दवाई से ठीक हो जाएगी।"},
+  {id: "sens", k: ["sensitiv", "thanda lag", "thanda pani", "jhanjhan", "jhunjhun", "ठंडा", "झनझन", "सेंसिटिव"], name: "Sensitivity", nhi: "दाँतों में झनझनाहट", doc: "am",
+   hl: "Thanda-garam lagna (sensitivity) aksar ghise hue enamel ya masoodon ki wajah se hota hai. Checkup mein doctor wajah dekhkar sahi ilaaj batate hain.",
+   en: "Sensitivity to hot or cold usually comes from worn enamel or receding gums. At a checkup the doctor finds the cause and the right fix.",
+   hi: "ठंडा-गरम लगना (सेंसिटिविटी) अक्सर घिसे हुए इनेमल या मसूड़ों की वजह से होता है। चेकअप में डॉक्टर वजह देखकर सही इलाज बताते हैं।"},
+  {id: "denture", k: ["denture", "battisi", "batteesi", "बत्तीसी", "डेंचर"], name: "Dentures", nhi: "बत्तीसी (डेंचर)", doc: "am",
+   hl: "Poori ya aadhi battisi (denture) yahan banti hai, aksar 3 se 4 visit mein. Doctor naap lekar aapke hisaab se banwate hain.",
+   en: "Full and partial dentures are made here, usually over 3 to 4 visits, custom-fitted to you.",
+   hi: "पूरी या आधी बत्तीसी (डेंचर) यहाँ बनती है, आमतौर पर 3 से 4 विज़िट में। डॉक्टर नाप लेकर आपके हिसाब से बनवाते हैं।"},
+  {id: "gums", k: [], name: "Gum care", nhi: "मसूड़ों का इलाज", doc: "am",
+   hl: "Brush karte waqt masoodon se khoon aana aksar tartar ya masoodon ki sujan ki wajah se hota hai. Ghabraane ki baat nahi, cleaning aur checkup se theek ho jaata hai.",
+   en: "Gums that bleed while brushing usually point to tartar or gum inflammation. It's not an emergency, and a cleaning plus checkup usually fixes it.",
+   hi: "ब्रश करते समय मसूड़ों से खून आना अक्सर टार्टर या मसूड़ों की सूजन की वजह से होता है। घबराने की बात नहीं, सफ़ाई और चेकअप से ठीक हो जाता है।"}
+];
+const tName = t => lang === "hi" ? t.nhi : t.name;
+
+/* ================= Chat rendering ================= */
+function scroll(){ chat.scrollTop = chat.scrollHeight; }
+function bubble(html, who){
+  const d = document.createElement("div");
+  d.className = "m " + who;
+  d.innerHTML = html + `<time>${hhmm(clock())}</time>`;
+  chat.appendChild(d); scroll();
+  return d;
+}
+const userSays = text => bubble(esc(text), "in");
+async function botSays(html, extra){
+  const ty = document.createElement("div");
+  ty.className = "typing"; ty.innerHTML = "<span></span><span></span><span></span>";
+  chat.appendChild(ty); scroll();
+  $("presence").textContent = "typing…";
+  const plain = html.replace(/<[^>]+>/g, "");
+  await sleep(autoplay ? 950 : 550 + Math.min(plain.length * 7, 1100));
+  ty.remove(); $("presence").textContent = "online";
+  const d = bubble(html, "out");
+  if (extra){ extra(d); scroll(); }
+  return d;
+}
+const say = (hl, en, hi) => botSays(T(hl, en, hi));
+
+function options(list, onPick){
+  closeOptions();
+  const wrap = document.createElement("div");
+  wrap.className = "opts";
+  list.forEach(o => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt";
+    b.innerHTML = esc(o.label) + (o.sub ? `<small>${esc(o.sub)}</small>` : "");
+    if (o.disabled) b.disabled = true;
+    b.addEventListener("click", async () => {
+      if (busy || wrap.classList.contains("used")) return;
+      wrap.classList.add("used"); pending = null; busy = true;
+      try { await onPick(o); } finally { busy = false; }
+    });
+    wrap.appendChild(b);
+  });
+  chat.appendChild(wrap); scroll();
+  return wrap;
+}
+function closeOptions(){ chat.querySelectorAll(".opts:not(.used)").forEach(o => o.classList.add("used")); }
+function setChips(list){
+  chips.innerHTML = "";
+  list.forEach(t => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = t;
+    b.addEventListener("click", () => { if (!autoplay) send(t); });
+    chips.appendChild(b);
+  });
+}
+const DEFAULT_CHIPS = () => lang === "en"
+  ? ["Appointment tomorrow 6 pm", "I have tooth pain", "Root canal cost?", "Where is the clinic?", "Is there a lady doctor?"]
+  : lang === "hi"
+  ? ["कल शाम 6 बजे अपॉइंटमेंट", "दाँत में बहुत दर्द है", "रूट कैनाल कितने का है?", "क्लिनिक कहाँ है?", "कब खुलता है?"]
+  : ["Kal shaam 6 baje appointment", "Daant mein bahut dard hai", "RCT kitne ka hai?", "Clinic kahan hai?", "Lady doctor hai?"];
+
+/* yes / no question with buttons that also accept typed haan / nahi */
+function ask(yesLabel, noLabel, onYes, onNo){
+  options([{label: yesLabel, y: 1}, {label: noLabel}], async o => { userSays(o.label); return o.y ? onYes() : onNo(); });
+  pending = {yes: onYes, no: onNo};
+  setChips([]);
+}
+
+/* ================= Doctor's screen ================= */
+const ICONS = {
+  lead: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2 2 4-4"/></svg>',
+  rem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
+  urg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17.5v.5"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.4-5.4A8.5 8.5 0 1 1 21 12z"/></svg>'
+};
+function evHTML(kind, html, sub, time, tag){
+  return `<div class="ic">${ICONS[kind]}</div><div class="tx">${html}${tag ? `<span class="tag">${tag}</span>` : ""}${sub ? `<small>${sub}</small>` : ""}</div><time>${time}</time>`;
+}
+function log(kind, html, sub){
+  feed.querySelectorAll(".ev.new").forEach(e => e.classList.remove("new"));
+  const e = document.createElement("div");
+  e.className = "ev new " + kind;
+  e.innerHTML = evHTML(kind, html, sub, hhmm(clock()), "NEW");
+  feed.prepend(e);
+  $("dbody").scrollTop = 0;
+  if (window.innerWidth <= 820 && $("dash").classList.contains("hide-m")){
+    unread++; const bd = $("badge"); bd.textContent = unread; bd.classList.add("on");
+  }
+}
+function bump(key){
+  stats[key]++;
+  const el = $({q: "s1", b: "s2", a: "s3"}[key]);
+  el.querySelector("b").textContent = stats[key];
+  el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 900);
+}
+function answered(){ bump("q"); if (!isOpenNow()) bump("a"); }
+function apptRow(d, m, name, what, fresh){
+  const r = document.createElement("div");
+  r.className = "ap" + (fresh ? " fresh" : "");
+  r.innerHTML = `<div class="t">${fmt(m)}<small>${DAY_SH[d.getDay()]}, ${dateTxt(d)}</small></div><div class="n">${esc(name)}<small>${esc(what)} · ${docFor(m).name}</small></div><span class="src">${fresh ? "NEW" : "WhatsApp"}</span>`;
+  return r;
+}
+function seedDashboard(){
+  const t = clock();
+  const old = [
+    ["book", "<b>Sneha Kapoor</b> ka appointment book hua", "Braces checkup · raat 10:52 baje, clinic band tha", "Kal 10:52 PM"],
+    ["rem", "Reminder bheja: <b>Rahul Khanna</b>", "RCT 2nd sitting · patient ne 'Haan aa raha hoon' likha", "Kal 7:00 PM"],
+    ["lead", "<b>Implant</b> ka sawaal, consultation book hua", "Patient ne kharcha pucha, assistant ne checkup ki taraf moda", "Kal 3:18 PM"]
+  ];
+  feed.innerHTML = old.map(o => `<div class="ev old ${o[0]}">${evHTML(o[0], o[1], o[2], o[3])}</div>`).join("");
+  const d1 = nextOpenDay(addDays(t, 1)), d2 = nextOpenDay(addDays(d1, 1));
+  appts.append(apptRow(d1, 600, "Meena Gupta", "Scaling"), apptRow(d1, 1080, "Sneha Kapoor", "Braces checkup"), apptRow(d2, 690, "Rahul Khanna", "RCT 2nd sitting"));
+}
+function addAppt(d, m, name, what){
+  const r = apptRow(d, m, name, what, true);
+  appts.querySelectorAll(".ap.fresh").forEach(x => { x.classList.remove("fresh"); x.querySelector(".src").textContent = "WhatsApp"; });
+  appts.prepend(r);
+  return r;
+}
+function tickClock(){ $("clk").textContent = hhmm(clock()); $("sbtime").textContent = hhmm(clock()).replace(/\s[AP]M/, ""); }
+
+/* ================= Booking ================= */
+async function startBooking(concern){
+  if (concern) bk.concern = concern;
+  flow = "day";
+  await say("Zaroor 😊 Kis din aana chahenge?", "Sure 😊 Which day would suit you?", "ज़रूर 😊 किस दिन आना चाहेंगे?");
+  const list = [];
+  for (let i = 0, d = dayStart(clock()); list.length < 5 && i < 8; i++, d = addDays(d, 1)){
+    if (i === 0 && !freeSlots(d).length) continue;
+    list.push({label: cap1(dayWord(d)), sub: isClosedDay(d) ? T("Band", "Closed", "बंद") : `${DAY_SH[d.getDay()]}, ${dateTxt(d)}`, disabled: isClosedDay(d), date: d});
+  }
+  options(list, async o => { userSays(`${o.label} (${dateTxt(o.date)})`); bk.date = o.date; return showSlots(o.date); });
+  setChips([]);
+}
+async function showSlots(d, lead, per){
+  bk.date = d; flow = "slot";
+  let free = freeSlots(d).filter(m => per === "am" ? m < 900 : per === "pm" ? m >= 900 : true);
+  if (!free.length){
+    const n = nextOpenDay(addDays(d, 1));
+    if (sameDay(d, clock())) await say(`Aaj ke liye ab koi slot khaali nahi hai 🙏 ${cap1(dayWord(n))} ka time dekhiye:`, `There are no free slots left today 🙏 Here's ${dayWord(n)}:`, `आज के लिए अब कोई स्लॉट खाली नहीं है 🙏 ${dayWord(n)} का समय देखिए:`);
+    else await say(`${cap1(dayWord(d))} ke saare slot bhar gaye hain 🙏 ${cap1(dayWord(n))} ka time dekhiye:`, `${cap1(dayWord(d))} is fully booked 🙏 Here's ${dayWord(n)}:`, `${dayWord(d)} के सारे स्लॉट भर गए हैं 🙏 ${dayWord(n)} का समय देखिए:`);
+    return showSlots(n, true, per);
+  }
+  const am = free.filter(m => m < 900), pm = free.filter(m => m >= 900);
+  const pick = (a, n) => a.length <= n ? a : [a[0], a[Math.floor(a.length / 2)], a[a.length - 1]].slice(0, n);
+  const show = [...pick(am, 3), ...pick(pm, 3)];
+  if (!lead) await say(`${cap1(dayWord(d))} ke liye yeh time khaali hain. Kaunsa theek rahega? Aap koi aur time bhi likh sakte hain.`,
+                       `These times are free ${dayWord(d)}. Which suits you? You can also type another time.`,
+                       `${dayWord(d)} के लिए ये समय खाली हैं। कौन सा ठीक रहेगा? आप कोई और समय भी लिख सकते हैं।`);
+  options(show.map(m => ({label: fmt(m), sub: m < 900 ? T("Subah", "Morning", "सुबह") : T("Shaam", "Evening", "शाम"), m})), async o => { userSays(o.label); return holdSlot(d, o.m); });
+  setChips([]);
+}
+async function holdSlot(d, m){
+  bk.date = d; bk.mins = m;
+  const doc = docFor(m);
+  if (!bk.name){
+    flow = "name";
+    await say(`${whenTxt(d, m)} khaali hai ✅ ${doc.name} dekhenge. Main yeh slot aapke liye rok raha hoon.\n\nPatient ka naam bata dijiye?`,
+              `${whenTxt(d, m)} is free ✅ ${doc.name} will see you. I'm holding this slot for you.\n\nMay I have the patient's name?`,
+              `${whenTxt(d, m)} खाली है ✅ ${doc.name} देखेंगे। मैं यह स्लॉट आपके लिए रोक रहा हूँ।\n\nपेशेंट का नाम बता दीजिए?`);
+    setChips(lang === "hi" ? ["राहुल शर्मा"] : ["Rahul Sharma", "Priya Verma"]);
+    return;
+  }
+  return askConcernOrConfirm();
+}
+async function askConcernOrConfirm(){
+  if (bk.concern) return confirmBooking();
+  flow = "concern";
+  await say(`Thank you ${bk.name} ji 🙏 Kis cheez ke liye aana hai?`, `Thank you, ${bk.name} 🙏 What is the visit for?`, `धन्यवाद ${bk.name} जी 🙏 किस लिए आना है?`);
+  options([T("Checkup", "Checkup", "चेकअप"), T("Daant mein dard", "Tooth pain", "दाँत में दर्द"), T("Cleaning", "Cleaning", "सफ़ाई"), T("Braces / aligners", "Braces / aligners", "ब्रेसेस"), "RCT", "Implant"].map(l => ({label: l})),
+    async o => { userSays(o.label); bk.concern = o.label; return confirmBooking(); });
+  setChips([]);
+}
+async function confirmBooking(){
+  flow = null;
+  const d = bk.date, m = bk.mins, doc = docFor(m);
+  if (booked && bk.resched){ booked.row.classList.add("gone"); booked.row.querySelector(".src").textContent = T("Badla", "Moved", "बदला"); }
+  await botSays(T("Ho gaya! ✅ Aapka appointment pakka hai.", "Done! ✅ Your appointment is confirmed.", "हो गया! ✅ आपका अपॉइंटमेंट पक्का है।"), b => {
+    b.insertAdjacentHTML("beforeend", `<div class="card">
+      <div class="ch">🦷 ${esc(CLINIC.name)}</div>
+      <div class="cr"><span>${T("Patient", "Patient", "पेशेंट")}</span><b>${esc(bk.name)}</b></div>
+      <div class="cr"><span>${T("Kab", "When", "कब")}</span><b>${DAY_SH[d.getDay()]}, ${dateTxt(d)} · ${fmt(m)}</b></div>
+      <div class="cr"><span>${T("Doctor", "Doctor", "डॉक्टर")}</span><b>${doc.name}</b></div>
+      <div class="cr"><span>${T("Kis liye", "For", "किस लिए")}</span><b>${esc(bk.concern)}</b></div>
+    </div>`);
+    b.appendChild(b.querySelector("time"));
+  });
+  bump("b");
+  const after = isOpenNow() ? "" : " · clinic band hone ke baad";
+  log("book", `<b>${esc(bk.name)}</b> ka appointment book hua`, `${DAY_SH[d.getDay()]}, ${dateTxt(d)} · ${fmt(m)} · ${esc(bk.concern)}${after}`);
+  const row = addAppt(d, m, bk.name, bk.concern);
+  booked = {d, m, name: bk.name, concern: bk.concern, row};
+  await sleep(350);
+  await botSays(T(`Ek din pehle aur 2 ghante pehle yahin WhatsApp par reminder aa jaayega 🔔\nTime badalna ho toh bas "time badalna hai" likh dijiye.`,
+                  `You'll get a reminder here a day before and 2 hours before 🔔\nTo change the time, just type "reschedule".`,
+                  `एक दिन पहले और 2 घंटे पहले यहीं WhatsApp पर रिमाइंडर आ जाएगा 🔔\nसमय बदलना हो तो बस "समय बदलना है" लिख दीजिए।`), b => {
+    b.insertAdjacentHTML("afterbegin", locCard());
+  });
+  log("rem", `2 reminders set: <b>${esc(bk.name)}</b>`, "1 din pehle + 2 ghante pehle · automatic WhatsApp");
+  const nm = bk.name;
+  bk = {name: nm};
+  setChips(lang === "en" ? ["Reschedule", "Where is the clinic?", "Thank you"] : lang === "hi" ? ["समय बदलना है", "पार्किंग है?", "धन्यवाद"] : ["Time badalna hai", "Parking hai?", "Thank you"]);
+}
+function locCard(){
+  return `<span class="loc"><span class="map" style="display:block"></span><span class="lt" style="display:block"><b>${CLINIC.name}</b><span>${T(CLINIC.addrHL, CLINIC.addrEN, CLINIC.addrHI)}</span></span></span>`;
+}
+
+/* free-text booking: "kal shaam 6 baje", "सुबह 8 बजे", "11:30" … */
+async function bookFromText(w){
+  let d = w.day || (flow === "slot" || flow === "name" ? bk.date : null) || null;
+  if (d && isClosedDay(d)){
+    await botSays(closedTxt(d));
+    const n = nextOpenDay(addDays(d, 1));
+    if (w.mins != null && inHours(w.mins) && !taken(n, snap(w.mins))) {
+      const m = snap(w.mins);
+      await say(`${cap1(dayWord(n))} ${fmt(m)} khaali hai. Book kar doon?`, `${cap1(dayWord(n))} at ${fmt(m)} is free. Shall I book it?`, `${dayWord(n)} ${fmt(m)} खाली है। बुक कर दूँ?`);
+      return ask(T("Haan, book kijiye", "Yes, book it", "हाँ, बुक कीजिए"), T("Koi aur din", "Another day", "कोई और दिन"), () => holdSlot(n, m), () => startBooking());
+    }
+    return showSlots(n);
+  }
+  if (w.mins == null) return d ? showSlots(d, false, w.per) : startBooking();
+
+  let m = w.mins;
+  if (!inHours(m)){
+    const base = d || dayStart(clock());
+    const n = m >= 1260 ? nextOpenDay(addDays(base, 1)) : nextOpenDay(base);
+    const brk = m >= 840 && m < 1020;
+    const sug = freeSlots(n).filter(x => brk && sameDay(n, base) ? x >= 1020 : true).slice(0, 2);
+    await say(brk ? `${fmt(m)} par dopahar ka break hota hai (2 se 5 baje) 🙏 Shaam 5 baje se phir khulta hai.` : `${fmt(m)} par clinic band rehta hai 🙏 Timings: subah 10 se 2, shaam 5 se raat 9 (Sunday band).`,
+              brk ? `${fmt(m)} falls in our afternoon break (2 to 5 PM) 🙏 We reopen at 5 PM.` : `The clinic is closed at ${fmt(m)} 🙏 Timings: 10 AM to 2 PM and 5 to 9 PM (closed Sunday).`,
+              brk ? `${fmt(m)} पर दोपहर का ब्रेक होता है (2 से 5 बजे) 🙏 शाम 5 बजे से फिर खुलता है।` : `${fmt(m)} पर क्लिनिक बंद रहता है 🙏 समय: सुबह 10 से 2, शाम 5 से रात 9 (रविवार बंद)।`);
+    if (!isOpenNow()) log("lead", "Clinic band hone par appointment ka sawaal", `Patient ne ${fmt(m)} manga · assistant ne sabse paas ka khaali slot diya`);
+    bk.date = n; flow = "slot";
+    await say(`${cap1(dayWord(n))} sabse paas ke khaali slot yeh hain:`, `The nearest free slots ${dayWord(n)}:`, `${dayWord(n)} सबसे पास के खाली स्लॉट ये हैं:`);
+    options(sug.map(x => ({label: fmt(x), sub: `${DAY_SH[n.getDay()]}, ${dateTxt(n)}`, m: x})).concat([{label: T("Koi aur time", "Another time", "कोई और समय"), other: 1}]),
+      async o => { userSays(o.label); return o.other ? showSlots(n) : holdSlot(n, o.m); });
+    setChips([]);
+    return;
+  }
+  if (!d){
+    const today = dayStart(clock());
+    d = (!isClosedDay(today) && snap(m) > nowMins() + 30) ? today : nextOpenDay(addDays(today, 1));
+  }
+  m = snap(m);
+  if (sameDay(d, clock()) && m <= nowMins() + 20){
+    const s2 = freeSlots(d).slice(0, 2);
+    await say(`Aaj ${fmt(m)} ka time nikal chuka hai 🙏`, `${fmt(m)} today has already passed 🙏`, `आज ${fmt(m)} का समय निकल चुका है 🙏`);
+    return s2.length ? offerTwo(d, s2) : showSlots(nextOpenDay(addDays(d, 1)));
+  }
+  if (taken(d, m)){
+    const near = freeSlots(d).sort((a, b) => Math.abs(a - m) - Math.abs(b - m)).slice(0, 2).sort((a, b) => a - b);
+    await say(`${cap1(dayWord(d))} ${fmt(m)} ka slot pehle se bhara hai 🙏`, `${fmt(m)} ${dayWord(d)} is already booked 🙏`, `${dayWord(d)} ${fmt(m)} का स्लॉट पहले से भरा है 🙏`);
+    return near.length ? offerTwo(d, near) : showSlots(nextOpenDay(addDays(d, 1)));
+  }
+  return holdSlot(d, m);
+}
+function closedTxt(d){
+  const rel = Math.round((dayStart(d) - dayStart(clock())) / 864e5) <= 1;
+  return T(rel ? `${cap1(dayWord(d))} Sunday hai, us din clinic band rehta hai 🙏` : "Sunday ko clinic band rehta hai 🙏", "We're closed on Sundays 🙏",
+           rel ? `${dayWord(d)} रविवार है, उस दिन क्लिनिक बंद रहता है 🙏` : "रविवार को क्लिनिक बंद रहता है 🙏");
+}
+const snap = m => Math.min(Math.max(Math.round(m / 30) * 30, 0), 1410);
+async function offerTwo(d, list){
+  flow = "slot"; bk.date = d;
+  await say(`Paas mein yeh khaali hain:`, `These nearby times are free:`, `पास में ये खाली हैं:`);
+  options(list.map(x => ({label: fmt(x), sub: `${DAY_SH[d.getDay()]}, ${dateTxt(d)}`, m: x})).concat([{label: T("Koi aur time", "Another time", "कोई और समय"), other: 1}]),
+    async o => { userSays(o.label); return o.other ? showSlots(d) : holdSlot(d, o.m); });
+  setChips([]);
+}
+
+/* ================= Main brain ================= */
+function nameFrom(raw){
+  let t = raw.trim().replace(/[.!,।]+$/g, "")
+    .replace(/^(mera|meri|my|patient ka|patient)\s+(naam|name|nam)\s+(hai|is|h)?\s*/i, "")
+    .replace(/^(name|naam)\s*[:\-]?\s*/i, "")
+    .replace(/^(मेरा|पेशेंट का)\s+नाम\s+(है\s+)?/, "")
+    .replace(/\s+(hai|h|है|ji|जी)$/i, "").trim();
+  if (!t || t.length > 40 || /\d|\?/.test(t)) return null;
+  if (!/^[A-Za-zऀ-ॿ .]+$/.test(t) || t.split(/\s+/).length > 4) return null;
+  const n = norm(t);
+  if (W.yes.test(n) || W.no.test(n) || /^ (hi|hello|hey|bye|thanks|thank you|kuch nahi|pata nahi|kya|kyu|kyun|acha|accha|achha|hmm|hm|theek|thik|sorry|wait|ruko|haan ji|नमस्ते|अच्छा|क्या|ठीक) $/.test(n)) return null;
+  return t.replace(/\b[a-z]/g, c => c.toUpperCase());
+}
+function intentOf(s, w){
+  if (has(s, W.gums) && has(s, ["khoon", "blood", "bleed", "खून"])) return "gums";
+  if (has(s, W.pain)) return "pain";
+  if (has(s, W.cancel)) return "cancel";
+  if (has(s, W.resched)) return "resched";
+  if (has(s, W.fee)) return "fee";
+  if (has(s, W.doctor) && has(s, ["baith", "bait", "milenge", "milte", "available", "बैठ", "मिलेंगे", "मिलते"]) && !w.timeGiven) return "doctor";
+  if (has(s, W.hours) && !has(s, W.book)) return "hours";
+  if (has(s, W.doctor) && !has(s, W.book) && !w.timeGiven) return "doctor";
+  if (has(s, W.book) || w.timeGiven || (w.day && s.trim().split(" ").length <= 4)) return "book";
+  if (TREAT.some(t => has(s, t.k))) return "treat";
+  if (has(s, W.addr)) return "addr";
+  if (has(s, W.parking)) return "parking";
+  if (has(s, W.pay)) return "pay";
+  if (has(s, W.report)) return "report";
+  if (has(s, W.bot)) return "bot";
+  if (has(s, W.human)) return "human";
+  if (has(s, W.thanks)) return "thanks";
+  if (has(s, W.bye)) return "bye";
+  if (has(s, W.menu)) return "menu";
+  if (has(s, W.greet)) return "greet";
+  return null;
+}
+
+async function reply(raw){
+  const s = norm(raw);
+  const w = parseWhen(s);
+
+  /* 1 · short answers to a question we just asked */
+  if (pending){
+    const p = pending;
+    if (W.yes.test(s)){ pending = null; closeOptions(); return p.yes(); }
+    if (W.no.test(s)){ pending = null; closeOptions(); return p.no(); }
+  }
+  /* 2 · tapping an option by number */
+  if (/^ [1-9] $/.test(s)){
+    const open = [...chat.querySelectorAll(".opts:not(.used) .opt:not(:disabled)")];
+    const b = open[+s.trim() - 1];
+    if (b){ chat.lastElementChild.remove(); busy = false; b.click(); while (busy) await sleep(50); return; }
+  }
+  /* 3 · inside the booking steps */
+  const intent = intentOf(s, w);
+  if (flow === "name"){
+    const nm = nameFrom(raw);
+    if (nm && (!intent || intent === "greet")){ bk.name = nm; return askConcernOrConfirm(); }
+    if (intent === "book" && w.timeGiven){ return bookFromText(w); }
+    if (!intent) return say("Booking pakki karne ke liye bas patient ka naam likh dijiye 🙂", "To confirm the booking, just type the patient's name 🙂", "बुकिंग पक्की करने के लिए बस पेशेंट का नाम लिख दीजिए 🙂");
+    await route(s, raw, w, intent);
+    if (flow === "name") await say("Booking pakki karne ke liye bas patient ka naam likh dijiye 🙂", "To confirm the booking, just type the patient's name 🙂", "बुकिंग पक्की करने के लिए बस पेशेंट का नाम लिख दीजिए 🙂");
+    return;
+  }
+  if (flow === "concern" && (!intent || intent === "treat" || intent === "pain" || intent === "gums")){
+    const t = TREAT.find(x => has(s, x.k));
+    bk.concern = t ? tName(t) : intent === "pain" ? T("Daant mein dard", "Tooth pain", "दाँत में दर्द") : raw.trim().slice(0, 40);
+    closeOptions();
+    return confirmBooking();
+  }
+  if ((flow === "day" || flow === "slot") && (w.day || w.timeGiven)){ closeOptions(); return bookFromText(w); }
+  if ((flow === "day" || flow === "slot" || flow === "name" || flow === "concern") && W.no.test(s)){
+    flow = null; closeOptions(); bk = {name: bk.name};
+    return say("Koi baat nahi 🙏 Jab bhi aana ho, yahin message kar dijiye.", "No problem 🙏 Message here whenever you'd like to come.", "कोई बात नहीं 🙏 जब भी आना हो, यहीं मैसेज कर दीजिए।");
+  }
+  if ((flow === "day" || flow === "slot") && !intent && nameFrom(raw)){
+    bk.name = nameFrom(raw);
+    return say(`Thank you ${bk.name} ji 🙏 Bas upar se ${flow === "day" ? "din" : "time"} chun lijiye, ya likh dijiye (jaise "kal shaam 6 baje").`,
+               `Thank you, ${bk.name} 🙏 Just pick a ${flow === "day" ? "day" : "time"} above, or type one (like "tomorrow 6 pm").`,
+               `धन्यवाद ${bk.name} जी 🙏 बस ऊपर से ${flow === "day" ? "दिन" : "समय"} चुन लीजिए, या लिख दीजिए (जैसे "कल शाम 6 बजे")।`);
+  }
+  return route(s, raw, w, intent);
+}
+
+async function route(s, raw, w, intent){
+  const nm = raw.match(/(?:mera naam|my name is|मेरा नाम)\s+([A-Za-zऀ-ॿ ]{2,30}?)(?:\s+(?:hai|है|h)\b|[,.।]|$)/i);
+  if (nm) bk.name = nameFrom(nm[1]) || bk.name;
+  const treat = TREAT.find(t => has(s, t.k));
+  if (treat && !bk.concern) bk.concern = tName(treat);
+  if (intent) misses = 0;
+
+  switch (intent){
+  case "pain": {
+    answered();
+    bk.concern = bk.concern || T("Daant mein dard", "Tooth pain", "दाँत में दर्द");
+    log("urg", "<b>Urgent:</b> patient ko dard hai", `"${esc(raw.slice(0, 70))}" · doctor ke phone par alert bheja`);
+    await say("Aapko dard ho raha hai, iska bahut afsos hai 🙏 Maine doctor ko abhi alert bhej diya hai.\n\nTab tak gungune namak-paani se kulla kijiye aur bahut thanda-garam mat khaiye. Soojan ya bukhaar badhe toh turant nazdeeki doctor ko dikhaiye.",
+              "I'm sorry you're in pain 🙏 I've alerted the doctor right away.\n\nMeanwhile, rinse with warm salt water and avoid very hot or cold food. If swelling or fever increases, see the nearest doctor immediately.",
+              "आपको दर्द हो रहा है, इसका बहुत अफ़सोस है 🙏 मैंने डॉक्टर को अभी अलर्ट भेज दिया है।\n\nतब तक गुनगुने नमक-पानी से कुल्ला कीजिए और बहुत ठंडा-गरम मत खाइए। सूजन या बुख़ार बढ़े तो तुरंत नज़दीकी डॉक्टर को दिखाइए।");
+    if (w.day || w.timeGiven) return bookFromText(w);
+    const d = nextOpenDay(dayStart(clock())), m = freeSlots(d)[0];
+    await say(`Sabse pehla khaali slot: ${whenTxt(d, m)}. Book kar doon?`, `The earliest free slot is ${whenTxt(d, m)}. Shall I book it?`, `सबसे पहला खाली स्लॉट: ${whenTxt(d, m)}। बुक कर दूँ?`);
+    return ask(T("Haan, book kijiye", "Yes, book it", "हाँ, बुक कीजिए"), T("Koi aur time", "Another time", "कोई और समय"), () => holdSlot(d, m), () => startBooking());
+  }
+  case "gums": {
+    answered();
+    const t = TREAT.find(x => x.id === "gums"); bk.concern = tName(t);
+    log("lead", "<b>Masoodon</b> ka sawaal", `"${esc(raw.slice(0, 60))}"`);
+    return explain(t);
+  }
+  case "cancel": {
+    answered();
+    if (!booked){ await say("Aapke number par abhi koi appointment nahi hai. Naya book kar doon?", "There's no appointment on your number right now. Shall I book one?", "आपके नंबर पर अभी कोई अपॉइंटमेंट नहीं है। नया बुक कर दूँ?");
+      return ask(T("Haan", "Yes", "हाँ"), T("Nahi", "No", "नहीं"), () => startBooking(), () => say("Theek hai 🙏", "Okay 🙏", "ठीक है 🙏")); }
+    await say(`${booked.name} ji ka ${DAY_SH[booked.d.getDay()]}, ${dateTxt(booked.d)} ${fmt(booked.m)} ka appointment cancel kar doon? Chahein toh doosra time bhi le sakte hain.`,
+              `Shall I cancel ${booked.name}'s appointment on ${DAY_SH[booked.d.getDay()]}, ${dateTxt(booked.d)} at ${fmt(booked.m)}? You can also pick a new time.`,
+              `${booked.name} जी का ${DAY_SH[booked.d.getDay()]}, ${dateTxt(booked.d)} ${fmt(booked.m)} का अपॉइंटमेंट कैंसल कर दूँ? चाहें तो दूसरा समय भी ले सकते हैं।`);
+    options([{label: T("Haan, cancel karo", "Yes, cancel", "हाँ, कैंसल करो"), c: 1}, {label: T("Naya time chahiye", "Pick a new time", "नया समय चाहिए"), r: 1}, {label: T("Rehne do", "Keep it", "रहने दो")}], async o => {
+      userSays(o.label);
+      if (o.c){ booked.row.classList.add("gone"); booked.row.querySelector(".src").textContent = "Cancel"; log("info", `<b>${esc(booked.name)}</b> ne appointment cancel kiya`, `${fmt(booked.m)} ka slot kisi aur ke liye khaali`); booked = null; return say("Appointment cancel ho gaya 🙏 Jab bhi aana ho, yahin message kar dijiye.", "Cancelled 🙏 Message here whenever you'd like to come.", "अपॉइंटमेंट कैंसल हो गया 🙏 जब भी आना हो, यहीं मैसेज कर दीजिए।"); }
+      if (o.r){ bk = {name: booked.name, concern: booked.concern, resched: true}; return startBooking(); }
+      return say("Theek hai, appointment waise hi hai 👍", "Okay, your appointment stays as it is 👍", "ठीक है, अपॉइंटमेंट वैसे ही है 👍");
+    });
+    pending = {yes: async () => { booked.row.classList.add("gone"); booked.row.querySelector(".src").textContent = "Cancel"; booked = null; return say("Appointment cancel ho gaya 🙏", "Cancelled 🙏", "अपॉइंटमेंट कैंसल हो गया 🙏"); }, no: () => say("Theek hai, appointment waise hi hai 👍", "Okay, it stays as it is 👍", "ठीक है, अपॉइंटमेंट वैसे ही है 👍")};
+    setChips([]); return;
+  }
+  case "resched": {
+    answered();
+    if (!booked){ if (w.day || w.timeGiven) return bookFromText(w); return startBooking(); }
+    log("info", `<b>${esc(booked.name)}</b> time badal rahe hain`, `Purana: ${DAY_SH[booked.d.getDay()]} ${fmt(booked.m)}`);
+    bk = {name: booked.name, concern: booked.concern, resched: true};
+    if (w.day || w.timeGiven) return bookFromText(w);
+    await say("Koi baat nahi 👍 Naya din chun lijiye, purana slot main khaali kar dunga.", "No problem 👍 Pick a new day and I'll free the old slot.", "कोई बात नहीं 👍 नया दिन चुन लीजिए, पुराना स्लॉट मैं खाली कर दूँगा।");
+    return startBooking();
+  }
+  case "fee": {
+    answered();
+    log("lead", `${treat ? `<b>${treat.name}</b> ka` : "Kharche ka"} sawaal`, "Consultation ki taraf moda");
+    if (treat){
+      await say(`Consultation fee ₹${CLINIC.fee} hai. ${treat.name} ka poora kharcha har patient ke case par depend karta hai, isliye doctor checkup ke baad hi sahi amount batate hain, koi hidden charge nahi 🙏 EMI ka option bhi hai.`,
+                `The consultation is ₹${CLINIC.fee}. The full cost of ${treat.name.toLowerCase()} depends on each case, so the doctor shares the exact amount after the checkup, with no hidden charges 🙏 EMI is available too.`,
+                `कंसल्टेशन फ़ीस ₹${CLINIC.fee} है। ${treat.nhi} का पूरा ख़र्च हर पेशेंट के केस पर निर्भर करता है, इसलिए डॉक्टर चेकअप के बाद ही सही रकम बताते हैं, कोई छुपा चार्ज नहीं 🙏 EMI का विकल्प भी है।`);
+    } else {
+      await say(`Consultation fee ₹${CLINIC.fee} hai (X-ray ki zaroorat ho toh alag). Ilaaj ka kharcha doctor checkup ke baad saaf-saaf batate hain 🙏`,
+                `The consultation is ₹${CLINIC.fee} (X-ray extra if needed). The doctor explains treatment costs clearly after the checkup 🙏`,
+                `कंसल्टेशन फ़ीस ₹${CLINIC.fee} है (X-ray की ज़रूरत हो तो अलग)। इलाज का ख़र्च डॉक्टर चेकअप के बाद साफ़-साफ़ बताते हैं 🙏`);
+    }
+    if (w.day || w.timeGiven) return bookFromText(w);
+    await say("Checkup book kar doon?", "Shall I book a checkup?", "चेकअप बुक कर दूँ?");
+    return ask(T("Haan, book kijiye", "Yes, book it", "हाँ, बुक कीजिए"), T("Abhi nahi", "Not now", "अभी नहीं"), () => startBooking(), () => say("Koi baat nahi 🙏 Jab chahein yahin message kar dijiye.", "No problem 🙏 Message here whenever you're ready.", "कोई बात नहीं 🙏 जब चाहें यहीं मैसेज कर दीजिए।"));
+  }
+  case "hours": {
+    answered();
+    if (w.day || w.timeGiven){
+      const d = w.day || dayStart(clock());
+      if (w.mins != null){
+        if (!isClosedDay(d) && inHours(w.mins)) await say("Haan ji, us time clinic khula hai 😊", "Yes, we're open then 😊", "हाँ जी, उस समय क्लिनिक खुला है 😊");
+        return bookFromText(w);
+      }
+      await botSays(isClosedDay(d) ? closedTxt(d) : T(`${cap1(dayWord(d))} clinic subah 10 se 2 aur shaam 5 se raat 9 tak khula hai.`, `${cap1(dayWord(d))} we're open 10 AM to 2 PM and 5 to 9 PM.`, `${dayWord(d)} क्लिनिक सुबह 10 से 2 और शाम 5 से रात 9 तक खुला है।`));
+      return showSlots(isClosedDay(d) ? nextOpenDay(d) : d, true);
+    }
+    await say(`Clinic ki timings 🕙\nSomvar se Shanivar: subah 10 se dopahar 2, shaam 5 se raat 9\nRavivar: band\n\n${isOpenNow() ? "Abhi clinic khula hai." : "Abhi clinic band hai, lekin main appointment abhi book kar sakta hoon."}`,
+              `Clinic timings 🕙\nMonday to Saturday: 10 AM to 2 PM, 5 PM to 9 PM\nSunday: closed\n\n${isOpenNow() ? "We're open right now." : "We're closed right now, but I can book your appointment now."}`,
+              `क्लिनिक का समय 🕙\nसोमवार से शनिवार: सुबह 10 से दोपहर 2, शाम 5 से रात 9\nरविवार: बंद\n\n${isOpenNow() ? "अभी क्लिनिक खुला है।" : "अभी क्लिनिक बंद है, लेकिन मैं अपॉइंटमेंट अभी बुक कर सकता हूँ।"}`);
+    return ask(T("Appointment book kijiye", "Book an appointment", "अपॉइंटमेंट बुक कीजिए"), T("Bas itna hi", "That's all", "बस इतना ही"), () => startBooking(), () => say("Theek hai 😊", "Okay 😊", "ठीक है 😊"));
+  }
+  case "doctor": {
+    answered();
+    const lady = has(s, ["lady", "female", "mahila", "ladies", "महिला", "लेडी", "aurat"]);
+    await say(`${lady ? "Haan ji 😊 " : ""}Clinic mein do doctor hain:\n• ${CLINIC.docs.am.name} (${CLINIC.docs.am.deg}): subah 10 se 2, ${CLINIC.docs.am.hl}\n• ${CLINIC.docs.pm.name} (${CLINIC.docs.pm.deg}): shaam 5 se 9, ${CLINIC.docs.pm.hl}`,
+              `${lady ? "Yes 😊 " : ""}We have two doctors:\n• ${CLINIC.docs.am.name} (${CLINIC.docs.am.deg}): mornings 10 to 2, ${CLINIC.docs.am.en}\n• ${CLINIC.docs.pm.name} (${CLINIC.docs.pm.deg}): evenings 5 to 9, ${CLINIC.docs.pm.en}`,
+              `${lady ? "हाँ जी 😊 " : ""}क्लिनिक में दो डॉक्टर हैं:\n• डॉ. रोहित शर्मा (BDS): सुबह 10 से 2, ${CLINIC.docs.am.hi}\n• डॉ. अनन्या शर्मा (MDS, ऑर्थोडॉन्टिस्ट): शाम 5 से 9, ${CLINIC.docs.pm.hi}`);
+    return ask(T("Appointment book kijiye", "Book an appointment", "अपॉइंटमेंट बुक कीजिए"), T("Bas itna hi", "That's all", "बस इतना ही"), () => startBooking(), () => say("Theek hai 😊", "Okay 😊", "ठीक है 😊"));
+  }
+  case "book": {
+    answered();
+    if (!booked) log("lead", "Naya patient: appointment chahiye", isOpenNow() ? "Clinic hours ke andar" : "Clinic band hone ke baad aaya message");
+    return bookFromText(w);
+  }
+  case "treat": {
+    answered();
+    log("lead", `<b>${treat.name}</b> mein interest`, `"${esc(raw.slice(0, 60))}"`);
+    return explain(treat);
+  }
+  case "addr": {
+    answered();
+    await botSays(T(`📍 ${CLINIC.addrHL}\nMain Market ke andar, ground floor. Neeche location bhej raha hoon:`, `📍 ${CLINIC.addrEN}\nInside Main Market, ground floor. Here's the location:`, `📍 ${CLINIC.addrHI}\nमेन मार्केट के अंदर, ग्राउंड फ़्लोर। नीचे लोकेशन भेज रहा हूँ:`), b => b.insertAdjacentHTML("beforeend", locCard()));
+    setChips(DEFAULT_CHIPS().filter(c => !/kahan|where|कहाँ/i.test(c))); return;
+  }
+  case "parking": {
+    answered();
+    return say("Haan ji, Main Market ki parking clinic ke bilkul saamne hai 🚗 Two-wheeler aur car dono ke liye jagah milti hai.", "Yes, the Main Market parking is right in front of the clinic 🚗 There's space for cars and two-wheelers.", "हाँ जी, मेन मार्केट की पार्किंग क्लिनिक के बिल्कुल सामने है 🚗 टू-व्हीलर और कार दोनों के लिए जगह मिलती है।");
+  }
+  case "pay": {
+    answered();
+    return say("Cash, UPI (GPay, PhonePe, Paytm) aur card, sab chalte hain 💳 Bade ilaaj par EMI bhi milti hai. Insurance ke liye bill aur receipt de diye jaate hain.", "Cash, UPI and cards are all accepted 💳 EMI is available for larger treatments, and we provide bills for insurance claims.", "कैश, UPI (GPay, PhonePe, Paytm) और कार्ड, सब चलते हैं 💳 बड़े इलाज पर EMI भी मिलती है। इंश्योरेंस के लिए बिल और रसीद दे दी जाती है।");
+  }
+  case "report": {
+    answered();
+    log("info", "Patient ne report / X-ray ka zikr kiya", "Doctor ke review ke liye note kiya");
+    return say("Report ya X-ray ki photo yahin bhej dijiye 📎 Main doctor tak pahuncha dunga. Visit par original bhi saath le aaiye.", "Send a photo of the report or X-ray here 📎 I'll pass it to the doctor. Please bring the original to your visit.", "रिपोर्ट या X-ray की फ़ोटो यहीं भेज दीजिए 📎 मैं डॉक्टर तक पहुँचा दूँगा। विज़िट पर ओरिजिनल भी साथ ले आइए।");
+  }
+  case "bot": {
+    answered();
+    await say("Main clinic ka AI assistant hoon 🤖 Timings, appointment aur aam sawaalon mein turant madad karta hoon. Ilaaj aur dawai ki salah sirf doctor dete hain. Staff se baat karni ho toh bata dijiye.",
+              "I'm the clinic's AI assistant 🤖 I help instantly with timings, appointments and common questions. Medical advice comes only from the doctor. Just say if you'd like to talk to the staff.",
+              "मैं क्लिनिक का AI असिस्टेंट हूँ 🤖 समय, अपॉइंटमेंट और आम सवालों में तुरंत मदद करता हूँ। इलाज और दवाई की सलाह सिर्फ़ डॉक्टर देते हैं। स्टाफ़ से बात करनी हो तो बता दीजिए।");
+    return;
+  }
+  case "human": {
+    answered();
+    log("urg", "<b>Patient staff se baat karna chahte hain</b>", "Chat reception ko di · call back ke liye note");
+    return say(`Bilkul 🙏 Maine aapki baat reception tak pahuncha di hai. ${isOpenNow() ? "Woh 10 minute mein isi number par call karenge." : "Clinic khulte hi woh isi number par call karenge."}`,
+               `Of course 🙏 I've passed this to the reception. ${isOpenNow() ? "They'll call you on this number within 10 minutes." : "They'll call you on this number as soon as the clinic opens."}`,
+               `बिल्कुल 🙏 मैंने आपकी बात रिसेप्शन तक पहुँचा दी है। ${isOpenNow() ? "वे 10 मिनट में इसी नंबर पर कॉल करेंगे।" : "क्लिनिक खुलते ही वे इसी नंबर पर कॉल करेंगे।"}`);
+  }
+  case "thanks": return say("Aapka swagat hai 😊 Kuch bhi chahiye toh yahin message kijiye, main 24×7 hoon.", "You're welcome 😊 Message here any time, I'm available 24×7.", "आपका स्वागत है 😊 कुछ भी चाहिए तो यहीं मैसेज कीजिए, मैं 24×7 हूँ।");
+  case "bye": return say("Dhanyavaad 🙏 Apna khayal rakhiye!", "Thank you 🙏 Take care!", "धन्यवाद 🙏 अपना ख़्याल रखिए!");
+  case "menu": return menu(true);
+  case "greet": {
+    answered();
+    await say(`Namaste 🙏 ${CLINIC.name} mein aapka swagat hai! Main clinic ka WhatsApp assistant hoon. Batayiye, kya madad karoon?`,
+              `Hello 🙏 Welcome to ${CLINIC.name}! I'm the clinic's WhatsApp assistant. How can I help?`,
+              `नमस्ते 🙏 ${CLINIC.name} में आपका स्वागत है! मैं क्लिनिक का WhatsApp असिस्टेंट हूँ। बताइए, क्या मदद करूँ?`);
+    setChips(DEFAULT_CHIPS()); return;
+  }
+  }
+  /* not understood */
+  misses++;
+  answered();
+  if (misses >= 2){
+    log("info", "Naya sawaal, staff ke liye note kiya", `"${esc(raw.slice(0, 70))}"`);
+    misses = 0;
+    return say("Yeh sawaal main clinic ki team ko bhej raha hoon, woh aapko khud jawab denge 🙏", "I'm sending this question to the clinic team and they'll reply to you personally 🙏", "यह सवाल मैं क्लिनिक की टीम को भेज रहा हूँ, वे आपको ख़ुद जवाब देंगे 🙏");
+  }
+  return menu(false);
+}
+
+async function menu(asked){
+  await say(asked ? "Main in sab mein turant madad kar sakta hoon 😊" : "Maaf kijiye, yeh main theek se samajh nahi paaya 🙏 Main in cheezon mein turant madad kar sakta hoon:",
+            asked ? "I can help right away with any of these 😊" : "Sorry, I didn't quite get that 🙏 I can help right away with:",
+            asked ? "मैं इन सब में तुरंत मदद कर सकता हूँ 😊" : "माफ़ कीजिए, यह मैं ठीक से समझ नहीं पाया 🙏 मैं इन चीज़ों में तुरंत मदद कर सकता हूँ:");
+  const items = [
+    [T("Appointment book karna", "Book an appointment", "अपॉइंटमेंट बुक करना"), () => startBooking()],
+    [T("Timings", "Timings", "समय"), () => route(" timing ", "timing", {}, "hours")],
+    [T("Ilaaj aur kharcha", "Treatments & cost", "इलाज और ख़र्च"), () => explain(null)],
+    [T("Clinic ka pata", "Clinic address", "क्लिनिक का पता"), () => route(" address ", "address", {}, "addr")],
+    [T("Staff se baat", "Talk to staff", "स्टाफ़ से बात"), () => route(" staff ", "staff", {}, "human")]
+  ];
+  options(items.map(([label, fn]) => ({label, fn})), async o => { userSays(o.label); return o.fn(); });
+  setChips([]);
+}
+
+async function explain(t){
+  if (!t){
+    await say("Clinic mein yeh sab hota hai:\n• Checkup aur cleaning\n• Filling aur RCT\n• Braces aur clear aligners\n• Implant aur battisi\n• Whitening\n• Bachchon ke daant\n\nConsultation ₹300 hai. Kisi ilaaj ke baare mein jaanna ho toh uska naam likhiye.",
+              "We offer:\n• Checkups and cleaning\n• Fillings and root canals\n• Braces and clear aligners\n• Implants and dentures\n• Whitening\n• Children's dentistry\n\nConsultation is ₹300. Type any treatment name for details.",
+              "क्लिनिक में ये सब होता है:\n• चेकअप और सफ़ाई\n• फ़िलिंग और रूट कैनाल\n• ब्रेसेस और क्लियर एलाइनर\n• इम्प्लांट और बत्तीसी\n• व्हाइटनिंग\n• बच्चों के दाँत\n\nकंसल्टेशन ₹300 है। किसी इलाज के बारे में जानना हो तो उसका नाम लिखिए।");
+    setChips(lang === "hi" ? ["रूट कैनाल", "ब्रेसेस", "इम्प्लांट", "सफ़ाई"] : ["RCT", "Braces", "Implant", "Cleaning"]); return;
+  }
+  bk.concern = tName(t);
+  await say(t.hl, t.en, t.hi);
+  await say("Checkup book kar doon? 😊", "Shall I book a checkup? 😊", "चेकअप बुक कर दूँ? 😊");
+  ask(T("Haan, book kijiye", "Yes, book it", "हाँ, बुक कीजिए"), T("Kitna kharcha hoga?", "What will it cost?", "कितना ख़र्च होगा?"), () => startBooking(), () => route(" fee " + t.k[0] + " ", "fee", {}, "fee"));
+  if (pending) pending.no = () => say("Koi baat nahi 🙏 Jab chahein yahin message kar dijiye.", "No problem 🙏 Message here whenever you're ready.", "कोई बात नहीं 🙏 जब चाहें यहीं मैसेज कर दीजिए।");
+}
+
+/* ================= Input ================= */
+async function send(text){
+  text = (text || "").trim();
+  if (!text || busy) return;
+  const latinWords = text.toLowerCase().replace(/\b(\d+|am|pm|a\.m|p\.m|ok|okay|rct|x-?ray|opg|emi|upi)\b/g, " ").replace(/[^a-z]+/g, " ").trim();
+  const nameLike = flow !== null && !!nameFrom(text) && !intentOf(norm(text), parseWhen(norm(text)));
+  if (/[\u0900-\u097F]/.test(text) || (latinWords.length >= 3 && !nameLike)) lang = detectLang(text);
+  busy = true;
+  userSays(text);
+  inp.value = "";
+  const hadOpts = chat.querySelector(".opts:not(.used)");
+  try { await reply(text); }
+  finally {
+    busy = false;
+    if (hadOpts && !chat.querySelector(".opts:not(.used)") && !chips.children.length) setChips(DEFAULT_CHIPS());
+    if (!chat.querySelector(".opts:not(.used)") && !chips.children.length && flow === null) setChips(DEFAULT_CHIPS());
+  }
+}
+$("form").addEventListener("submit", e => { e.preventDefault(); if (!autoplay) send(inp.value); });
+
+/* ================= Tabs (mobile) ================= */
+function showTab(which){
+  const p = which === "p";
+  $("tab-p").setAttribute("aria-selected", p); $("tab-d").setAttribute("aria-selected", !p);
+  $("phone").classList.toggle("hide-m", !p); $("dash").classList.toggle("hide-m", p);
+  if (!p){ unread = 0; $("badge").classList.remove("on"); }
+  else requestAnimationFrame(scroll);
+}
+$("tab-p").addEventListener("click", () => showTab("p"));
+$("tab-d").addEventListener("click", () => showTab("d"));
+
+/* ================= 20-second story ================= */
+function caption(n, text){ chat.insertAdjacentHTML("beforeend", `<div class="cap"><b>${n}</b>${text}</div>`); scroll(); }
+async function typeInto(text){ inp.value = ""; for (const ch of text){ inp.value += ch; await sleep(32); } await sleep(300); }
+$("play").addEventListener("click", async () => {
+  if (autoplay || busy) return;
+  autoplay = true; $("play").disabled = true; inp.disabled = true;
+  showTab("p"); closeOptions(); pending = null; flow = null; bk = {}; lang = "hl";
+  const t = new Date(); t.setHours(23, 47, 0, 0);
+  if (t.getDay() === 6) t.setDate(t.getDate() + 1);      /* so that "kal" is never a Sunday */
+  fakeClock = t.getTime();
+  const step = setInterval(() => { fakeClock += 12000; tickClock(); }, 1000);
+  tickClock();
+  try {
+    caption(1, `Raat ${hhmm(clock())}. Clinic band hai, staff ghar ja chuka hai.`);
+    await sleep(1100);
+    await typeInto("Hello, daant mein bahut dard hai 😣 kal subah 11 baje aa sakta hoon?");
+    await send(inp.value);
+    caption(2, "AI ne samjha: dard + kal subah 11 baje. Doctor ko alert gaya.");
+    await sleep(1100);
+    await typeInto("Ankit Mehra");
+    await send(inp.value);
+    caption(3, "Appointment pakka, reminder set. Ek bhi staff ke bina.");
+    await sleep(900);
+    if (window.innerWidth <= 820){
+      caption(4, "Ab dekhiye doctor ki screen par kya aaya");
+      await sleep(1400); showTab("d");
+    } else {
+      caption(4, "Daayein dekhiye: doctor ki screen par sab aa gaya");
+      $("dash").classList.add("glow"); setTimeout(() => $("dash").classList.remove("glow"), 2600);
+    }
+    chat.insertAdjacentHTML("beforeend", `<div class="endcta"><p>Aapke clinic ke liye bhi aisa assistant, aapke apne WhatsApp number par, 5 se 7 din mein.</p><a href="${WA}" target="_blank" rel="noopener">Free demo ke liye WhatsApp kijiye</a></div>`);
+    scroll();
+  } finally {
+    clearInterval(step);
+    autoplay = false; $("play").disabled = false; inp.disabled = false;
+    setChips(DEFAULT_CHIPS());
+  }
+});
+
+/* ================= Start ================= */
+$("topcta").href = WA; $("dashcta").href = WA;
+seedDashboard();
+setInterval(tickClock, 1000); tickClock();
+(async () => {
+  busy = true;
+  await sleep(450);
+  await botSays(`Namaste 🙏 <b>${CLINIC.name}</b> mein aapka swagat hai!\nMain clinic ka WhatsApp assistant hoon. Appointment, timings, ilaaj, kuch bhi poochhiye, Hindi, English ya Hinglish mein 😊`);
+  busy = false;
+  setChips(DEFAULT_CHIPS());
+})();
+
+/* test hook (used only by automated checks) */
+window.__demo = {send, state: () => ({flow, bk, booked: !!booked, pending: !!pending, lang})};
+})();
+</script>
+</body>
+</html>

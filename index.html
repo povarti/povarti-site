@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Povarta | AI WhatsApp receptionist for clinics</title>
+<meta name="description" content="Povarta sets up an AI receptionist on your clinic's WhatsApp. It answers patients, books appointments and sends reminders in Hindi, English or Hinglish, day and night. Free demo in 48 hours.">
+<meta property="og:title" content="Povarta | AI WhatsApp receptionist for clinics">
+<meta property="og:description" content="Patients get a reply in seconds, even at midnight. Try the live demo.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://povarta.com/">
+<meta property="og:image" content="https://povarta.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17123A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Cdefs%3E%3ClinearGradient id=%27g%27 x1=%270%27 y1=%270%27 x2=%271%27 y2=%271%27%3E%3Cstop offset=%270%27 stop-color=%27%237C5CFF%27/%3E%3Cstop offset=%271%27 stop-color=%27%2322D3A6%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27url(%23g)%27/%3E%3Ctext x=%2732%27 y=%2746%27 font-family=%27Arial%27 font-weight=%27700%27 font-size=%2738%27 fill=%27white%27 text-anchor=%27middle%27%3EP%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#17123A;        /* deep indigo: text, dark bands */
+    --ink-soft:#4E4A6B;   /* secondary text */
+    --paper:#F6F5FC;      /* page background */
+    --white:#FFFFFF;
+    --leaf:#0FA57F;       /* teal: ticks, links */
+    --marigold:#6D4AFF;   /* violet: primary action */
+    --line:#DEDBEF;
+    --bubble-in:#FFFFFF;
+    --bubble-out:#DCF8C6;
+    --chat-bg:#E9EFE7;
+    --display:"Bricolage Grotesque", "Arial Narrow", system-ui, sans-serif;
+    --body:"Hind", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{font-family:var(--body);font-size:1.0625rem;line-height:1.65;color:var(--ink);background:var(--paper)}
+  img,svg{display:block;max-width:100%}
+  a{color:inherit}
+  :focus-visible{outline:3px solid #13B98C;outline-offset:3px;border-radius:6px}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:50}
+  .skip:focus{left:8px}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--body);font-weight:600;font-size:1.05rem;
+       padding:14px 24px;border-radius:999px;text-decoration:none;border:2px solid transparent;transition:background-color .15s,border-color .15s}
+  .btn-primary{background:var(--marigold);color:#fff}
+  .btn-primary:hover{background:#5A36F0}
+  .btn-quiet{border-color:var(--ink);color:var(--ink)}
+  .btn-quiet:hover{background:var(--ink);color:var(--paper)}
+  .btn svg{width:20px;height:20px;flex:none}
+
+  /* ---------- header ---------- */
+  .top{position:sticky;top:0;z-index:20;background:rgba(246,245,252,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{font-family:var(--display);font-weight:800;font-size:1.55rem;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:baseline}
+  .brand i{display:inline-block;width:.32em;height:.32em;border-radius:50%;background:#7C5CFF;margin-left:3px}
+  .top nav{display:flex;align-items:center;gap:26px}
+  .top nav a.link{text-decoration:none;font-weight:500;color:var(--ink-soft)}
+  .top nav a.link:hover{color:var(--ink)}
+  .top .btn{padding:10px 18px;font-size:.98rem}
+
+  /* ---------- hero ---------- */
+  .hero{padding:72px 0 88px}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+  .hero h1{font-family:var(--display);font-weight:800;font-size:clamp(2.5rem,5vw,4.1rem);line-height:1.03;letter-spacing:-.035em;max-width:16ch}
+  .hero p.lede{margin-top:24px;font-size:1.2rem;color:var(--ink-soft);max-width:34em}
+  .hero .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+  .hero .assure{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.98rem;color:var(--ink-soft)}
+  .hero .assure span{display:flex;align-items:center;gap:8px}
+  .hero .assure svg{width:18px;height:18px;color:var(--leaf)}
+
+  /* phone */
+  .phone-col{display:flex;flex-direction:column;align-items:center}
+  .phone{width:min(360px,100%);background:var(--ink);border-radius:44px;padding:12px;box-shadow:0 30px 60px -20px rgba(23,18,58,.45)}
+  .screen{background:var(--chat-bg);border-radius:34px;overflow:hidden}
+  .chat-head{background:#0F5132;color:#fff;display:flex;align-items:center;gap:12px;padding:16px 18px 14px}
+  .chat-head .av{width:38px;height:38px;border-radius:50%;background:#fff;color:#0F5132;display:grid;place-items:center;font-weight:700;font-family:var(--display)}
+  .chat-head b{display:block;font-weight:600;font-size:1rem;line-height:1.2}
+  .chat-head small{font-size:.8rem;opacity:.85}
+  .chat{padding:16px 12px 18px;display:flex;flex-direction:column;gap:8px;min-height:452px}
+  .day{align-self:center;background:#fff;color:var(--ink-soft);font-size:.75rem;padding:3px 10px;border-radius:8px;margin-bottom:4px}
+  .msg{max-width:84%;padding:8px 11px 6px;border-radius:12px;font-size:.93rem;line-height:1.45;box-shadow:0 1px 1px rgba(15,46,38,.12)}
+  .msg time{display:block;text-align:right;font-size:.7rem;color:#667;margin-top:2px}
+  .in{align-self:flex-start;background:var(--bubble-in);border-top-left-radius:4px}
+  .out{align-self:flex-end;background:var(--bubble-out);border-top-right-radius:4px}
+  .typing{align-self:flex-end;background:var(--bubble-out);border-radius:12px;padding:10px 14px;display:none;gap:4px}
+  .typing span{width:7px;height:7px;border-radius:50%;background:#5c7a6d;animation:blink 1s infinite}
+  .typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  .js .chat .msg{opacity:0;transform:translateY(6px);transition:opacity .35s ease,transform .35s ease}
+  .js .chat .msg.show{opacity:1;transform:none}
+  .phone-note{margin-top:16px;font-size:.9rem;color:var(--ink-soft);text-align:center;max-width:32ch}
+  .replay{margin-top:8px;background:none;border:0;font:inherit;font-size:.9rem;color:var(--leaf);text-decoration:underline;cursor:pointer}
+
+  /* ---------- sections ---------- */
+  section.block{padding:96px 0}
+  .h2{font-family:var(--display);font-weight:800;font-size:clamp(2rem,4vw,3rem);line-height:1.06;letter-spacing:-.03em;max-width:18ch}
+  .intro{margin-top:16px;color:var(--ink-soft);font-size:1.15rem;max-width:40em}
+
+  /* calculator */
+  .loss{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .loss .wrap{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+  .calc{border:2px solid var(--ink);border-radius:24px;padding:30px}
+  .field{margin-bottom:22px}
+  .field label{display:flex;justify-content:space-between;gap:12px;font-weight:600;margin-bottom:8px}
+  .field output{font-family:var(--display);font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--leaf);height:28px}
+  .result{margin-top:8px;padding-top:22px;border-top:1px dashed var(--line)}
+  .result .big{font-family:var(--display);font-weight:800;font-size:clamp(2.2rem,5vw,3.2rem);letter-spacing:-.03em;line-height:1}
+  .result p{color:var(--ink-soft);margin-top:8px}
+  .fine{font-size:.88rem;color:var(--ink-soft);margin-top:14px}
+
+  /* services as rows */
+  .rows{margin-top:48px;border-top:2px solid var(--ink)}
+  .row{display:grid;grid-template-columns:minmax(220px,1fr) 2fr;gap:24px;padding:28px 0;border-bottom:1px solid var(--line)}
+  .row h3{font-family:var(--display);font-weight:700;font-size:1.4rem;letter-spacing:-.01em;line-height:1.2}
+  .row p{color:var(--ink-soft);max-width:38em}
+
+  /* industries */
+  .trades{background:var(--ink);color:var(--paper)}
+  .trades .intro{color:#C3BEE6}
+  .trade-grid{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#2E2862;border:1px solid #2E2862;border-radius:20px;overflow:hidden}
+  .trade{background:var(--ink);padding:24px 22px}
+  .trade h3{font-family:var(--display);font-weight:700;font-size:1.15rem}
+  .trade q{display:block;margin-top:10px;color:#C3BEE6;font-size:.98rem;quotes:"“" "”"}
+
+  /* steps (a real sequence) */
+  .steps{margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:32px;counter-reset:s}
+  .step{counter-increment:s;position:relative;padding-top:64px}
+  .step::before{content:counter(s);position:absolute;top:0;left:0;width:46px;height:46px;border-radius:50%;background:var(--marigold);
+                display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.25rem;color:#fff}
+  .step:not(:last-child)::after{content:"";position:absolute;top:23px;left:58px;right:-20px;border-top:2px dashed var(--line)}
+  .step h3{font-family:var(--display);font-weight:700;font-size:1.35rem;line-height:1.2}
+  .step p{color:var(--ink-soft);margin-top:8px}
+
+  /* pricing */
+  .plans{margin-top:48px;display:grid;grid-template-columns:1fr 1.08fr 1fr;gap:20px;align-items:stretch}
+  .plan{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:30px 28px;display:flex;flex-direction:column}
+  .plan.pick{background:var(--ink);color:var(--paper);border-color:var(--ink);transform:translateY(-10px)}
+  .plan h3{font-family:var(--display);font-weight:700;font-size:1.4rem}
+  .plan .for{color:var(--ink-soft);font-size:.98rem;margin-top:4px}
+  .plan.pick .for{color:#C3BEE6}
+  .plan .setup{margin-top:22px;font-family:var(--display);font-weight:800;font-size:2.4rem;letter-spacing:-.03em;line-height:1}
+  .plan .setup small{font-family:var(--body);font-weight:500;font-size:.95rem;letter-spacing:0}
+  .plan .monthly{margin-top:8px;font-weight:600;color:var(--leaf)}
+  .plan.pick .monthly{color:#35E0B4}
+  .plan ul{list-style:none;margin:22px 0 28px;display:grid;gap:10px}
+  .plan li{display:grid;grid-template-columns:20px 1fr;gap:10px;line-height:1.45}
+  .plan li svg{width:20px;height:20px;color:var(--leaf);margin-top:1px}
+  .plan.pick li svg{color:#35E0B4}
+  .plan .btn{margin-top:auto;justify-content:center}
+  .plan.pick .btn-quiet{border-color:var(--paper);color:var(--paper)}
+  .plan .badge{align-self:flex-start;background:#35E0B4;color:var(--ink);font-weight:600;font-size:.85rem;padding:3px 12px;border-radius:999px;margin-bottom:14px}
+  .note{margin-top:22px;color:var(--ink-soft);font-size:.95rem;max-width:60em}
+
+  /* faq */
+  .faq .wrap{display:grid;grid-template-columns:1fr 1.5fr;gap:56px}
+  details{border-bottom:1px solid var(--line);padding:20px 0}
+  details:first-of-type{border-top:2px solid var(--ink)}
+  summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font-weight:600;font-size:1.12rem}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-family:var(--display);font-size:1.5rem;line-height:1;color:var(--leaf);transition:transform .2s}
+  details[open] summary::after{transform:rotate(45deg)}
+  details p{margin-top:10px;color:var(--ink-soft);max-width:42em}
+
+  /* closing */
+  .close{background:linear-gradient(120deg,#5B36F2,#0B7A5E);color:#fff}
+  .close .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap;padding:72px 0}
+  .close .h2{max-width:16ch}
+  .close p{margin-top:12px;font-size:1.15rem;max-width:34em;color:#F1EEFF}
+  .close p a{color:#fff;font-weight:600;text-underline-offset:3px}
+  .btn-ink{background:#fff;color:var(--ink);font-size:1.12rem;padding:16px 28px}
+  .btn-ink:hover{background:#EDEBFF}
+
+  footer{background:var(--ink);color:#C3BEE6;padding:36px 0;font-size:.95rem}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+  footer a{color:var(--paper)}
+
+  .wa-float{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;background:#25D366;color:#fff;
+            display:grid;place-items:center;box-shadow:0 10px 24px rgba(23,18,58,.35)}
+  .wa-float svg{width:30px;height:30px}
+
+  /* ---------- responsive ---------- */
+  /* ---------- live demo band ---------- */
+  .top nav a.demo-link{color:var(--ink);font-weight:600}
+  .demo-band{background:#120E2E;color:#fff;padding:88px 0;background-image:radial-gradient(900px 500px at 90% 0%,rgba(109,74,255,.32),transparent 60%)}
+  .demo-band .wrap{display:grid;grid-template-columns:.85fr 1.15fr;gap:56px;align-items:center}
+  .demo-band .h2{color:#fff;max-width:14ch}
+  .demo-steps{list-style:none;counter-reset:s;margin-top:28px;display:grid;gap:18px}
+  .demo-steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:14px;color:#CFCAF0;line-height:1.5}
+  .demo-steps li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:#35E0B4;color:#120E2E;font-family:var(--display);font-weight:800;display:grid;place-items:center}
+  .demo-steps b{color:#fff;font-weight:600}
+  .demo-band .btn{margin-top:30px;background:#35E0B4;color:#120E2E}
+  .demo-band .btn:hover{background:#5EF0C9}
+  .demo-hint{margin-top:14px;font-size:.92rem;color:#9C96CC}
+  .demo-shot{display:block;border-radius:22px;overflow:hidden;box-shadow:0 30px 70px -30px rgba(0,0,0,.8)}
+  .demo-shot img{width:100%;height:auto}
+  .offer{margin-top:28px;display:flex;gap:14px;align-items:center;background:#fff;border:2px dashed var(--marigold);border-radius:16px;padding:14px 18px;max-width:760px}
+  .offer b{font-family:var(--display);font-weight:800;font-size:1.05rem}
+  .offer span{color:var(--ink-soft);font-size:.98rem;line-height:1.45}
+  .offer i{flex:none;font-style:normal;background:var(--marigold);color:#fff;font-weight:700;font-size:.8rem;border-radius:8px;padding:6px 9px}
+  .plan .was{color:var(--ink-soft);font-size:.9rem;margin-top:2px}
+  .plan .was s{opacity:.8}
+  @media (max-width:960px){
+    .demo-band{padding:64px 0}
+    .demo-band .wrap{grid-template-columns:1fr;gap:36px}
+  }
+  @media (max-width:960px){
+    .hero .wrap,.loss .wrap,.faq .wrap{grid-template-columns:1fr;gap:44px}
+    .trade-grid{grid-template-columns:repeat(2,1fr)}
+    .plans{grid-template-columns:1fr;max-width:520px}
+    .plan.pick{transform:none}
+  }
+  @media (max-width:720px){
+    .top nav a.link{display:none}
+    .top nav a.link.demo-link{display:inline;font-size:.95rem}
+    .top nav{gap:14px}
+    .hero{padding:44px 0 64px}
+    section.block{padding:72px 0}
+    .row{grid-template-columns:1fr;gap:6px}
+    .steps{grid-template-columns:1fr;gap:28px}
+    .step:not(:last-child)::after{display:none}
+    .trade-grid{grid-template-columns:1fr}
+    .calc{padding:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .js .chat .msg{opacity:1;transform:none;transition:none}
+    .typing{display:none!important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ======================================================
+     WhatsApp Business number (one place only)
+     ====================================================== -->
+<script>window.POVARTA_WHATSAPP = "916202160657";</script>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="Povarta home">Povarta<i aria-hidden="true"></i></a>
+    <nav aria-label="Main">
+      <a class="link demo-link" href="demo.html">Live demo</a>
+      <a class="link" href="#how">How it works</a>
+      <a class="link" href="#pricing">Pricing</a>
+      <a class="btn btn-primary" data-wa="Hi Povarta, I'd like a free demo for my clinic." href="#contact">Free demo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Patients message your clinic at midnight. Your WhatsApp answers in seconds.</h1>
+        <p class="lede">Povarta sets up an AI receptionist on your clinic's WhatsApp. It answers patients, books appointments and sends reminders, in Hindi, English or Hinglish. You keep seeing patients. Nobody waits for a reply.</p>
+        <div class="actions">
+          <a class="btn btn-primary" data-wa="Hi Povarta, I'd like a free demo for my clinic." href="#contact">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>
+            Get a free demo on WhatsApp
+          </a>
+          <a class="btn btn-quiet" href="demo.html">Try the live demo</a>
+        </div>
+        <div class="assure">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Working demo in 48 hours</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Pay only after you've seen it</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>No new app to learn</span>
+        </div>
+      </div>
+
+      <div class="phone-col">
+        <div class="phone" role="img" aria-label="Example WhatsApp chat: a patient asks a dental clinic about tomorrow's timings at 11:47 PM, and the AI assistant replies with timings and books an appointment.">
+          <div class="screen" aria-hidden="true">
+            <div class="chat-head">
+              <div class="av">S</div>
+              <div><b>Smile Care Dental</b><small>replies instantly</small></div>
+            </div>
+            <div class="chat" id="chat">
+              <div class="day">Today</div>
+              <div class="msg in">Hello, kal doctor available hain? Daant mein bahut dard hai 😣<time>11:47 PM</time></div>
+              <div class="msg out">Namaste! Haan, doctor kal subah 10 se 2 aur shaam 5 se 9 baithte hain. Aapke liye kaunsa time theek rahega?<time>11:47 PM</time></div>
+              <div class="msg in">11:30 ka slot mil jayega?<time>11:48 PM</time></div>
+              <div class="msg out">Ho gaya ✅ Aapka appointment kal 11:30 AM confirm hai. Clinic ki location yahan hai 📍 Subah 9 baje reminder bhej denge.<time>11:48 PM</time></div>
+              <div class="msg in">Thank you 🙏<time>11:48 PM</time></div>
+              <div class="typing" id="typing"><span></span><span></span><span></span></div>
+            </div>
+          </div>
+        </div>
+        <p class="phone-note">An example conversation. Your assistant learns your own timings, services and FAQs.</p>
+        <button class="replay" id="replay" type="button" hidden>Play the chat again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOSS CALCULATOR -->
+  <!-- LIVE DEMO -->
+  <section class="demo-band" id="demo" aria-labelledby="demo-h">
+    <div class="wrap">
+      <div>
+        <h2 class="h2" id="demo-h">Try it like a patient. It takes 20 seconds.</h2>
+        <ol class="demo-steps">
+          <li><span><b>Open the demo.</b> It works on any phone. Nothing to install, no sign-up.</span></li>
+          <li><span><b>Tap "Demo dekhiye"</b> to watch a midnight booking happen, or type anything a patient would, in Hindi, English or Hinglish.</span></li>
+          <li><span><b>Open "Doctor ki screen"</b> to see every booking, alert and reminder your clinic would get.</span></li>
+        </ol>
+        <a class="btn" href="demo.html">Open the live demo</a>
+        <p class="demo-hint">A sample clinic. Yours would use your real timings, doctors and address.</p>
+      </div>
+      <a class="demo-shot" href="demo.html" aria-label="Open the live demo"><img src="demo-preview.jpg" alt="The live demo: a patient books an appointment on WhatsApp at 11:48 PM, and the clinic's screen shows the booking, an urgent pain alert and the reminders" width="1100" height="1007" loading="lazy"></a>
+    </div>
+  </section>
+
+  <section class="block loss" aria-labelledby="loss-h">
+    <div class="wrap">
+      <div>
+        <h2 class="h2" id="loss-h">Every late reply sends a patient to the next clinic.</h2>
+        <p class="intro">Patients message three or four clinics at once and book with whoever answers first. If you're with a patient, in surgery or asleep, that's usually not you. Move the sliders to see what slow replies might be costing your clinic each month.</p>
+      </div>
+      <form class="calc" id="calc" onsubmit="return false" aria-label="Missed enquiries calculator">
+        <div class="field">
+          <label for="enq">Patient enquiries per day <output id="enq-o" for="enq">15</output></label>
+          <input type="range" id="enq" min="2" max="100" step="1" value="15">
+        </div>
+        <div class="field">
+          <label for="miss">Share that get a late or no reply <output id="miss-o" for="miss">30%</output></label>
+          <input type="range" id="miss" min="5" max="80" step="5" value="30">
+        </div>
+        <div class="field">
+          <label for="val">What one new patient is worth to you <output id="val-o" for="val">₹1,500</output></label>
+          <input type="range" id="val" min="200" max="20000" step="100" value="1500">
+        </div>
+        <div class="result" aria-live="polite">
+          <div class="big" id="lost">₹40,500</div>
+          <p>could be slipping away every month.</p>
+        </div>
+        <p class="fine">A rough estimate from your numbers. It assumes 1 in 5 missed enquiries would have become a paying patient.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- WHAT WE SET UP -->
+  <section class="block" aria-labelledby="what-h">
+    <div class="wrap">
+      <h2 class="h2" id="what-h">What we set up for you</h2>
+      <p class="intro">Done for you, start to finish. You don't log in to any new software. Your patients just get fast, helpful replies on the WhatsApp they already use.</p>
+      <div class="rows">
+        <div class="row"><h3>An assistant that answers</h3><p>It knows your timings, location, treatments and the twenty questions patients ask every day. It replies in seconds, in the patient's own language, never gives medical advice, and passes the chat to your staff the moment a person is needed. Patients in pain are flagged to you straight away.</p></div>
+        <div class="row"><h3>Bookings without phone tag</h3><p>Patients pick a slot right inside WhatsApp. The booking lands in a simple sheet your staff can see, and an automatic reminder goes out before the visit so fewer patients miss their appointment.</p></div>
+        <div class="row"><h3>Follow-ups that never forget</h3><p>Patients who asked but didn't book get a polite follow-up a day later. Patients who need a second sitting or a check-up get reminded when it's due.</p></div>
+        <div class="row"><h3>A website that sends people to WhatsApp</h3><p>A fast, mobile-first clinic site with your doctors, treatments and a one-tap WhatsApp button, so Google searches turn into bookings.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHO IT'S FOR -->
+  <section class="block trades" aria-labelledby="who-h">
+    <div class="wrap">
+      <h2 class="h2" id="who-h">If patients ask your clinic the same things every day, this is for you.</h2>
+      <p class="intro">A few of the questions your receptionist would answer, all day and all night.</p>
+      <div class="trade-grid">
+        <div class="trade"><h3>Dental clinics</h3><q>Root canal ke liye kitni sittings lagengi?</q></div>
+        <div class="trade"><h3>Skin and hair clinics</h3><q>Hair fall ke liye consultation kab mil sakta hai?</q></div>
+        <div class="trade"><h3>Eye clinics</h3><q>Bachche ki aankh check karwani hai, Sunday khula hai?</q></div>
+        <div class="trade"><h3>Physiotherapy</h3><q>Ghutne ke dard ke liye home visit hota hai?</q></div>
+        <div class="trade"><h3>Child specialists</h3><q>Vaccination ki next date kab hai?</q></div>
+        <div class="trade"><h3>Gynaecology and IVF</h3><q>Pehli visit mein kaunsi reports leke aayein?</q></div>
+        <div class="trade"><h3>Diagnostic labs</h3><q>Fasting test ke liye kitne baje aana hai?</q></div>
+        <div class="trade"><h3>Multi-speciality clinics</h3><q>Orthopaedic doctor aaj baithenge kya?</q></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="block" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <h2 class="h2" id="how-h">Live in about a week</h2>
+      <p class="intro">You spend around 15 minutes with us. We do the rest.</p>
+      <div class="steps">
+        <div class="step"><h3>Tell us about your clinic</h3><p>Send us your clinic name on WhatsApp. We'll ask what patients usually want to know and how you take bookings today.</p></div>
+        <div class="step"><h3>Try your free demo</h3><p>Within 48 hours you get a working demo trained on your own clinic. Chat with it, test it and show it to your staff.</p></div>
+        <div class="step"><h3>Go live and keep improving</h3><p>We connect it to your WhatsApp, test everything with you, then review the chats every month and make the answers sharper.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="block loss" id="pricing" aria-labelledby="price-h">
+    <div class="wrap" style="display:block">
+      <h2 class="h2" id="price-h">Clear prices. No surprises.</h2>
+      <p class="intro">A small one-time setup, then one monthly fee that covers running your receptionist, support and monthly improvements. No long lock-in: cancel with one month's notice.</p>
+      <div class="offer"><i>Founding offer</i><span><b>First 10 clinics pay no setup fee</b> and keep their monthly price locked for 12 months.</span></div>
+      <div class="plans">
+        <div class="plan">
+          <h3>Receptionist</h3>
+          <p class="for">For a clinic that wants every patient answered and booked, day and night.</p>
+          <div class="setup">₹2,999 <small>a month</small></div>
+          <div class="monthly">+ ₹4,999 one-time setup</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>AI receptionist on your own WhatsApp number</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Replies in Hindi, English and Hinglish</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Books appointments and sends reminders</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Alerts you at once when a patient is in pain</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Hands the chat to your staff when needed</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Monthly report of what patients asked</li>
+          </ul>
+          <a class="btn btn-quiet" data-wa="Hi Povarta, I'm interested in the Receptionist plan for my clinic." href="#contact">Choose Receptionist</a>
+        </div>
+        <div class="plan pick">
+          <span class="badge">Most clinics pick this</span>
+          <h3>Growth</h3>
+          <p class="for">For clinics that want more visits from the patients they already have.</p>
+          <div class="setup">₹4,999 <small>a month</small></div>
+          <div class="monthly">+ ₹9,999 one-time setup</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Everything in Receptionist</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Follow-ups for patients who asked but didn't book</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Recall reminders for check-ups and next sittings</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Google review requests after each visit</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Mobile-first clinic website with WhatsApp button</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Priority support</li>
+          </ul>
+          <a class="btn btn-primary" data-wa="Hi Povarta, I'm interested in the Growth plan for my clinic." href="#contact">Choose Growth</a>
+        </div>
+        <div class="plan">
+          <h3>Multi-clinic</h3>
+          <p class="for">For several branches, hospitals or special workflows.</p>
+          <div class="setup">Let's talk</div>
+          <div class="monthly">priced to your needs</div>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Several numbers and branches</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Connects to your clinic software or Google Sheets</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>Custom workflows for your team</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12.5 10 17 19 7"/></svg>A dedicated contact person</li>
+          </ul>
+          <a class="btn btn-quiet" data-wa="Hi Povarta, I'd like to discuss a setup for multiple clinics." href="#contact">Talk to us</a>
+        </div>
+      </div>
+      <p class="note">Pay yearly and get 2 months free. Prices exclude GST. WhatsApp's own message charges are billed at actual cost with no markup; for most clinics that is a few hundred rupees a month.</p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="block faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div>
+        <h2 class="h2" id="faq-h">Questions doctors ask us</h2>
+        <p class="intro">Don't see yours? Ask us on WhatsApp. A real person replies.</p>
+      </div>
+      <div>
+        <details><summary>Will patients know they're talking to AI?</summary><p>Yes. It introduces itself as your clinic's virtual assistant and stays polite and natural. Whenever a patient needs a real person, or asks for one, the chat comes straight to your staff.</p></details>
+        <details><summary>Do I need to learn any software?</summary><p>No. We set everything up and look after it. You keep using WhatsApp exactly as you do today.</p></details>
+        <details><summary>Will it give medical advice or quote fees?</summary><p>No. It never diagnoses, suggests medicines or promises results. It only shares what you approve, such as timings, treatments and booking, and says fees are decided by the doctor after a check-up unless you tell it otherwise.</p></details>
+        <details><summary>Is patient data safe?</summary><p>Chats stay on WhatsApp's official business platform and bookings in a sheet only your clinic can see. We never sell or share patient data, and we delete it if you leave.</p></details>
+        <details><summary>Can it reply in Hindi?</summary><p>Yes. It replies in Hindi, English or Hinglish, matching whatever the patient writes in.</p></details>
+        <details><summary>What if it gives a wrong answer?</summary><p>It only answers from the information you approve. Anything it isn't sure about goes to you. We also check the chats every month and fix anything that needs fixing.</p></details>
+        <details><summary>What if I don't like it?</summary><p>That's why the demo comes first and it's free. You pay the setup fee only after you've tried the demo for your own clinic and want to go ahead.</p></details>
+        <details><summary>Can I cancel the monthly plan?</summary><p>Yes, with one month's notice. No long lock-in.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSING -->
+  <section class="close" id="contact" aria-labelledby="close-h">
+    <div class="wrap">
+      <div>
+        <h2 class="h2" id="close-h">See it working for your own clinic.</h2>
+        <p>Send us your clinic name on WhatsApp. Your free demo will be ready within 48 hours. Or <a href="demo.html">try the live demo</a> right now.</p>
+      </div>
+      <a class="btn btn-ink" data-wa="Hi Povarta, I'd like a free demo for my clinic." href="mailto:hello@povarta.com?subject=Free%20demo%20request">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>
+        Message us on WhatsApp
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Povarta · <a href="privacy.html">Privacy policy</a></span>
+    <span>Email <a href="mailto:hello@povarta.com">hello@povarta.com</a></span>
+  </div>
+</footer>
+
+<a class="wa-float" data-wa="Hi Povarta, I'd like a free demo for my clinic." href="#contact" aria-label="Chat with Povarta on WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>
+</a>
+
+<script>
+(function(){
+  // WhatsApp links: built from the single number set at the top of the page
+  var num = (window.POVARTA_WHATSAPP || "").replace(/\D/g,"");
+  if (num.length >= 11) {
+    document.querySelectorAll("[data-wa]").forEach(function(a){
+      a.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(a.getAttribute("data-wa"));
+      a.target = "_blank"; a.rel = "noopener";
+    });
+  }
+
+  // Loss calculator
+  var enq=document.getElementById("enq"), miss=document.getElementById("miss"), val=document.getElementById("val");
+  var fmt=function(n){return "₹"+Math.round(n).toLocaleString("en-IN");};
+  function calc(){
+    document.getElementById("enq-o").textContent=enq.value;
+    document.getElementById("miss-o").textContent=miss.value+"%";
+    document.getElementById("val-o").textContent=fmt(+val.value);
+    var lost = enq.value*30*(miss.value/100)*0.2*val.value;
+    document.getElementById("lost").textContent=fmt(lost);
+  }
+  [enq,miss,val].forEach(function(i){i.addEventListener("input",calc);});
+  calc();
+
+  // Hero chat: one orchestrated reveal on load
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+  document.documentElement.classList.add("js");
+  var msgs=[].slice.call(document.querySelectorAll("#chat .msg"));
+  var typing=document.getElementById("typing"), replay=document.getElementById("replay");
+  var timers=[];
+  function play(){
+    timers.forEach(clearTimeout); timers=[];
+    msgs.forEach(function(m){m.classList.remove("show");});
+    replay.hidden=true;
+    var t=400;
+    msgs.forEach(function(m){
+      var out=m.classList.contains("out");
+      if(out){
+        timers.push(setTimeout(function(){typing.style.display="flex"; m.parentNode.insertBefore(typing,m);},t));
+        t+=1100;
+      }
+      timers.push(setTimeout(function(){ if(out) typing.style.display="none"; m.classList.add("show");},t));
+      t+= out ? 1300 : 900;
+    });
+    timers.push(setTimeout(function(){replay.hidden=false;},t));
+  }
+  replay.addEventListener("click",play);
+  play();
+})();
+</script>
+</body>
+</html>
